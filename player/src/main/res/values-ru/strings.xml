@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wp_play">Играть</string>
+    <string name="wp_pause">Пауза</string>
+    <string name="wp_close">Закрыть</string>
+    <string name="wp_speed">Скорость</string>
+    <string name="wp_speed_format">%1$s×</string>
+    <string name="wp_error">Не удаётся воспроизвести это видео</string>
+</resources>

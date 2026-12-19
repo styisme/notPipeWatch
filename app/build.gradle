@@ -11,8 +11,8 @@ android {
         // 底座是哔哩终端（minSdk 14），业务层来自 notPipe
         minSdk 14
         targetSdk 26
-        versionCode 12
-        versionName "0.9.0dev"
+        versionCode 13
+        versionName "0.10.0dev"
     }
 
     buildTypes {
@@ -43,4 +43,5 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation project(':player')
 }

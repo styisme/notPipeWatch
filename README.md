@@ -6,7 +6,7 @@
 
 > notPipe 的手表版。界面按"顶栏页码 + 药丸分页 + 深色圆角卡片 + 表冠滚动"这套手表范式重新实现，业务层沿用 notPipe 的 YouTube / Invidious / Piped / Yt2009 取流能力。
 
-[![Version](https://img.shields.io/badge/version-0.9.0dev-512BD4)]()
+[![Version](https://img.shields.io/badge/version-0.10.0dev-512BD4)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
@@ -46,7 +46,7 @@
 - **应用内 DPI 缩放**：`attachBaseContext` 里重建带 `densityDpi` 的 Context，绕过 Android 11+ 的系统限制，设置页给 默认 / 160 / 200 / 240 / 280 五档。
 - **数字按语言显示**：中文用「万 / 亿」（`14999 → 1.5万`），英文等仍用 K / M / B；手动切语言后立即跟着变。
 - **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮弹出 首页 / 订阅 / 我的 / 搜索 / 设置，当前页高亮。
-- **自绘播放器控件**：进度条、播放暂停、倍速 0.5×~2×、全屏；单击显隐、双击暂停、左右拖动 seek、长按 2×、表冠 ±5 秒。
+- **播放区只当封面用**：视频页不再内联播放，播放区只显示封面，**点一下直接进全屏播放页**；退出时带回进度，下次接着放。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。
 - **全局留白 + 圆屏模式**：按百分比给根视图加内边距；圆屏开启后页码两侧各让出 11% 屏宽、时钟居中，纵向再给下巴多留 3%。
 
@@ -55,9 +55,14 @@
 - **`WatchTabStrip`**：药丸分页条替代原生 `TabWidget`，选中态填强调色 `#FBFB87`，文字走深色。
 - **`WatchList`**：`ListView` + 表冠（监听 `SOURCE_ROTARY_ENCODER`，倍率读偏好，默认 3×），按行高做阻尼滚动。
 
+### ▶️ 播放器独立成库
+- 播放页（`PlayerActivity` + 自绘控制层）已抽到独立仓库 **[styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)**（MIT，零依赖，`minSdk 14`）。
+- 能力：传 URL 直接起播、退出回传进度、表冠 ±5 秒、单击显隐 / 双击暂停 / 左右拖动 seek / 长按 2×、倍速 0.5×~2×（API 23+）、沉浸式全屏。
+- 主工程用 `implementation project(':player')` 引用（源码内联在 `player/`，与上游仓库一致），主工程许可仍为 MIT。
+
 ### 🎬 notPipe 的能力原样保留
 - **多后端取流**：Invidious、Piped、Yt2009、TypeType、YtApiLegacy，实例列表可远程更新。
-- **播放与缓存**：`VideoActivity` 的播放器、`VideoCache` / `VideoStorage` / `VideoContentProvider` 全部照搬。
+- **播放与缓存**：`VideoCache` / `VideoStorage` / `VideoContentProvider` 照搬；实际播放交给上面的独立播放库。
 - **频道、搜索、订阅、历史**：首页分页与 `ChannelActivity` 的业务逻辑未改。
 
 ---

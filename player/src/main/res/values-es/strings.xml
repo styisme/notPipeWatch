@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wp_play">Reproducir</string>
+    <string name="wp_pause">Pausa</string>
+    <string name="wp_close">Cerrar</string>
+    <string name="wp_speed">Velocidad</string>
+    <string name="wp_speed_format">%1$s×</string>
+    <string name="wp_error">No se puede reproducir este vídeo</string>
+</resources>

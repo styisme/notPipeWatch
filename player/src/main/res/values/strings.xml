@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wp_play">Play</string>
+    <string name="wp_pause">Pause</string>
+    <string name="wp_close">Close</string>
+    <string name="wp_speed">Speed</string>
+    <string name="wp_speed_format">%1$s×</string>
+    <string name="wp_error">Cannot play this video</string>
+</resources>

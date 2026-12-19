@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "notPipeWatch"
 include ':app'
+// 播放器部分独立成库（源码同 notPipePlayer 仓库，MIT）
+include ':player'

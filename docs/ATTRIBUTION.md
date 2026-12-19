@@ -21,6 +21,12 @@
 - **资源**：主题改为自写的 `Theme.NotPipeWatch`（父级 `Theme.AppCompat.NoActionBar`，因此也把 `material` 依赖整个去掉了）；返回箭头是自绘矢量；配色与尺寸是功能性数值（纯黑底、6dp 圆角等），不属于可版权表达的范畴。
 - **校验**：重写后对本工程 868 个文件与哔哩终端做了逐字节比对，**0 个文件相同**；再逐行比对长代码行，命中的全部是 `onCreate(Bundle)`、`findViewById(...)` 这类通用写法与清单里的标准声明。
 
+## 二·五、播放器（`player/` 模块）
+
+- 播放页从本工程里抽出来，单独在 [styisme/notPipePlayer](https://github.com/styisme/notPipePlayer) 维护，本工程以 `project(':player')` 引用同一份源码（`player/` 目录）。
+- 交互（单击显隐、双击暂停、拖动 seek、长按 2×、表冠 ±5 秒、倍速档位）参考哔哩终端在手表上的观感自行设计；`PlayerActivity` / `PlayerControls` / `PlayerIcons` / `PlaybackSpeed` 全部为本项目自行编写，没有一行来自 BiliClient，也没有复制其布局或图片资源（图标用 `Path` 现画，无 drawable 文件）。
+- 单独成库的理由写在新仓库的 [ATTRIBUTION](https://github.com/styisme/notPipePlayer/blob/main/docs/ATTRIBUTION.md)：GPL 跟着代码走，"换个仓库"并不能洗掉许可，所以这里只能是重写而不是搬运。
+
 ## 三、致谢（设计灵感，非代码来源）
 
 - **[哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**：本项目的"顶栏页码 + 表盘时钟 + 点顶栏返回 + 圆屏内缩 + 表冠滚动 + 纯黑卡片列表"这套交互形态，是照着它在手表上的实际观感做的。我们保留了这种形态的设计思路，但**没有使用它的任何源代码、布局或资源文件**。

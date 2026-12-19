@@ -4,6 +4,24 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式**独立实现**（未包含其 GPL 代码），业务来自 notPipe（WTFPL）的取流与播放，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.10.0dev] - 2026-12-19
+
+### Fixed
+- **播放器放不了视频**：`0.8.0dev` 里把自绘控制层叠在页面内的 `VideoView` 上，实机上既起不来播、也没有可见的播放入口。这一版不再在视频页内联播放，播放整体交给独立的全屏播放页，绕开原来那套与 `video_frame` / `applyOpenCoreLayoutFix` / 全屏切换相互耦合的代码。
+
+### Added
+- **播放器独立成库**：新建仓库 **[styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)**（MIT），只放播放页部分——
+  - `PlayerActivity`：传 URL 直接起播，退出把当前进度放进结果回传；表冠转动 ±5 秒，返回 / 菜单 / 表冠主键（KEYCODE 285）退出。
+  - `PlayerControls`：进度条 + 时间码、播放暂停、0.5×/0.75×/1×/1.25×/1.5×/2× 倍速、左上角关闭；单击显隐控制条（播放中 3.5 秒自动隐藏）、双击播放暂停、左右拖动 ±120 秒、长按临时 2×。
+  - `PlayerIcons` 用 `Path` 现画图标，兼容 `minSdk 14`；`PlaybackSpeed` 把 API 23 的 `PlaybackParams` 隔离在独立类，避免低版本校验期 `VerifyError`。
+  - 零依赖（只用 framework），五语种字符串。
+- **视频页播放区只留封面**：`video_frame` 里的 `VideoView`、旧播放键、加载层全部收起，整块区域（封面 / 标题行 / 右上角全屏键）点了就走「解析 → 全屏播放」；返回后进度记在 `playerResumePosition`，下次点封面接着放。
+
+### Changed
+- 删除 `watch/player/WatchPlayerBar`（约 500 行，已由独立库取代），`VideoActivity` 移除了对应的表冠、生命周期与全屏回调。
+- `settings.gradle` 增加 `include ':player'`，`app/build.gradle` 增加 `implementation project(':player')`；源码内联在 `player/`，与 notPipePlayer 仓库同源。
+- 版本 `0.9.0dev` → `0.10.0dev`（新增功能升 MINOR），`versionCode 12` → `13`。
+
 ## [0.9.0dev] - 2026-12-19
 
 ### Added

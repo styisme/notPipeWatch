@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'io.github.gohoski.watchplayer'
+    compileSdk 33
+
+    defaultConfig {
+        minSdk 14
+        targetSdk 26
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation'
+    }
+}
+
+// 零依赖：只用 Android framework，不引 appcompat / media3，
+// 方便任何手表工程直接 include 这个模块。
+dependencies {
+}

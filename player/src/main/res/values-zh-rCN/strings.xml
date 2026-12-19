@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wp_play">播放</string>
+    <string name="wp_pause">暂停</string>
+    <string name="wp_close">关闭</string>
+    <string name="wp_speed">倍速</string>
+    <string name="wp_speed_format">%1$s×</string>
+    <string name="wp_error">无法播放该视频</string>
+</resources>

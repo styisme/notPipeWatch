@@ -138,8 +138,10 @@ public class VideoActivity extends WatchActivity {
     private boolean isFullscreenMode = false; // Unified field tracking active full screen state
     private boolean isVideoViewNeedsReload = true; // Tracks if VideoView lost its surface bounds
     private String resolvedQuality = null;
-    /** 自绘播放控制层（进度 / 播放暂停 / 倍速 / 全屏 / 手势），替代系统 MediaController。 */
-    private io.github.gohoski.notpipe.watch.player.WatchPlayerBar playerBar;
+    /** 全屏播放页的请求码；播放器已拆到独立的 watchplayer 库，本页只负责调起。 */
+    private static final int REQUEST_WATCH_PLAYER = 0x504c;
+    /** 上次退出播放页时的进度，重新点封面时从这里接着放。 */
+    private int playerResumePosition = 0;
     private boolean isActivityStopped = false;
 
     private boolean hasAddedToHistory = false;
@@ -599,7 +601,6 @@ public class VideoActivity extends WatchActivity {
 
     private void applyOpenCoreLayoutFix() {
         if (isOpencore && videoView != null) {
-            videoView.setVisibility(View.VISIBLE);
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.FILL_PARENT,
                     ViewGroup.LayoutParams.FILL_PARENT
@@ -841,8 +842,7 @@ public class VideoActivity extends WatchActivity {
                         AspectRatioVideoView arvv = (AspectRatioVideoView) videoView;
                         arvv.setVideoDimensions(mp.getVideoWidth(), mp.getVideoHeight());
 
-                        videoView.setMediaController(null); // 控制层由 WatchPlayerBar 自己画
-                        if (playerBar != null) playerBar.bindPlayer(mp);
+                        videoView.setMediaController(null);
 
                         if (isOpencore) {
                             videoView.postDelayed(new Runnable() {
@@ -962,11 +962,7 @@ public class VideoActivity extends WatchActivity {
                                         return;
                                     }
                                     if (videoUrl != null) {
-                                        applyOpenCoreLayoutFix();
-                                        videoView.setVisibility(View.VISIBLE);
-                                        attachVideoListeners();
-                                        videoPlaying = true;
-                                        loadVideoUri(videoUrl);
+                                        launchWatchPlayer(videoUrl);
                                     } else {
                                         resolveStreamTask = new ResolveStreamTask(null);
                                         resolveStreamTask.execute(videoId);
@@ -1072,25 +1068,10 @@ public class VideoActivity extends WatchActivity {
     }
 
     /**
-     * 表冠转动：直接前后跳 5 秒（哔哩终端在手表播放器上也把拨轮接到进度上）。
+     * 本页不再内联播放，表冠交给 PlayerActivity 自己处理。
      */
     @Override
     public boolean onGenericMotionEvent(android.view.MotionEvent event) {
-        if (playerBar != null && android.os.Build.VERSION.SDK_INT >= 18
-                && event.getAction() == android.view.MotionEvent.ACTION_SCROLL) {
-            boolean rotary = false;
-            try {
-                rotary = event.isFromSource(android.view.InputDevice.SOURCE_ROTARY_ENCODER);
-            } catch (Exception ignored) {
-            }
-            if (rotary) {
-                float axis = event.getAxisValue(android.view.MotionEvent.AXIS_SCROLL);
-                if (axis != 0f) {
-                    playerBar.seekBy(axis > 0 ? 5000 : -5000);
-                    return true;
-                }
-            }
-        }
         return super.onGenericMotionEvent(event);
     }
 
@@ -1120,7 +1101,6 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (playerBar != null) playerBar.onRelease();
         systemUiHandler.removeCallbacks(hideSystemUiRunnable);
         scrollHandler.removeCallbacks(scrollCheckRunnable);
         externalPlayerHandler.removeCallbacks(externalPlayerRestoreRunnable);
@@ -1147,7 +1127,6 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (playerBar != null) playerBar.setActive(false);
         stopPositionTracking();
         if (videoView != null) {
             try {
@@ -1194,7 +1173,6 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (playerBar != null) playerBar.setActive(true);
         if (video != null) {
             setupAuthUI();
             if (!videoPlaying && thumbnail != null) {
@@ -1204,20 +1182,8 @@ public class VideoActivity extends WatchActivity {
                 ImageLoader.loadImage(video.channelThumbnail, channelThumbnail, false);
             }
         }
-        if (videoUrl != null && !config.isUseExternalPlayer()) {
-            if (config.isStreamPlayback() || VideoStorage.isCachedVideoPath(this, videoUrl)) {
-                if (isVideoViewNeedsReload) {
-                    showVideoLoadingUI();
-
-                    updateProgressMessage(resolvedQuality);
-                    applyOpenCoreLayoutFix();
-                    videoView.setVisibility(View.VISIBLE);
-                    attachVideoListeners();
-                    loadVideoUri(videoUrl);
-                    isVideoViewNeedsReload = false;
-                }
-            }
-        }
+        // 本页不再内联播放：播放区永远只留一张封面，点一下才进全屏播放页
+        showCoverUI();
         lastScrollY = -1;
         lastTabsScrollY = -1;
         scrollHandler.removeCallbacks(scrollCheckRunnable);
@@ -1404,26 +1370,75 @@ public class VideoActivity extends WatchActivity {
         scrollView = (ScrollView) findViewById(R.id.scroll_view);
         tabsScrollView = findViewById(R.id.tabs_scroll_view);
 
-        if (videoView != null && videoFrame != null) {
-            playerBar = new io.github.gohoski.notpipe.watch.player.WatchPlayerBar(this, videoView);
-            videoFrame.addView(playerBar, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            playerBar.setOnPlayStateListener(new io.github.gohoski.notpipe.watch.player.WatchPlayerBar.OnPlayStateListener() {
-                @Override
-                public void onPlayStateChanged(boolean playing) {
-                    videoPlaying = playing;
-                }
-            });
-            playerBar.setOnFullscreenClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (isFullscreenMode) exitFullscreenMode();
-                    else enterFullscreenMode();
-                }
-            });
-            // 旧的大号播放按钮由控制层接管
-            if (play != null) play.setVisibility(View.GONE);
+        // 播放区只当封面用：内联的 VideoView 和大号播放键全部收起，
+        // 真正的播放交给独立的全屏 PlayerActivity。
+        showCoverUI();
+    }
+
+    /**
+     * 播放区回到"只有封面"的状态。
+     */
+    private void showCoverUI() {
+        videoPlaying = false;
+        videoPrepared = false;
+        if (videoView != null) {
+            videoView.setVisibility(View.GONE);
         }
+        if (play != null) {
+            play.setVisibility(View.GONE);
+        }
+        if (thumbnail != null) {
+            thumbnail.setVisibility(View.VISIBLE);
+        }
+        View loading = findViewById(R.id.video_loading);
+        if (loading != null) {
+            loading.setVisibility(View.GONE);
+        }
+        TextView progressView = (TextView) findViewById(R.id.video_progress);
+        if (progressView != null) {
+            progressView.setVisibility(View.GONE);
+        }
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /**
+     * 调起独立的全屏播放页。播完退出后回传进度，下次点封面上一次的地方接着放。
+     */
+    private void launchWatchPlayer(String playableUrl) {
+        if (playableUrl == null || playableUrl.length() == 0) return;
+        videoUrl = playableUrl;
+        isVideoViewNeedsReload = false;
+        showCoverUI();
+
+        Intent intent = new Intent(this, io.github.gohoski.watchplayer.PlayerActivity.class);
+        intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_URL, playableUrl);
+        intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_ID, videoId);
+        if (video != null) {
+            intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_TITLE, video.title);
+        }
+        intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_POSITION,
+                Math.max(playerResumePosition, videoPosition));
+        addToHistory();
+        try {
+            startActivityForResult(intent, REQUEST_WATCH_PLAYER);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(context, R.string.fetch_video_url_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_WATCH_PLAYER) {
+            int position = io.github.gohoski.watchplayer.PlayerActivity.readPosition(data);
+            if (position >= 0) {
+                playerResumePosition = position;
+                videoPosition = position;
+            }
+            showCoverUI();
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void setupAdapters() {
@@ -1669,26 +1684,19 @@ public class VideoActivity extends WatchActivity {
         };
         if (thumbnail != null) thumbnail.setOnClickListener(playVideoListener);
         if (play != null) play.setOnClickListener(playVideoListener);
+        // 整块封面区域都能点：点一下直接进全屏播放
+        if (videoFrame != null) videoFrame.setOnClickListener(playVideoListener);
+        if (videoLayout != null) videoLayout.setOnClickListener(playVideoListener);
 
         View fullScreenBtn = findViewById(R.id.full_screen);
         if (fullScreenBtn != null) {
-            fullScreenBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    enterFullscreenByConfig();
-                }
-            });
+            fullScreenBtn.setOnClickListener(playVideoListener);
         }
 
         if (videoFrame != null) {
             videoFrame.setOnTouchListener(new View.OnTouchListener() {
                 @Override
                 public boolean onTouch(View v, android.view.MotionEvent event) {
-                    if (isFullscreenMode && event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                        showSystemUI();
-                        systemUiHandler.removeCallbacks(hideSystemUiRunnable);
-                        systemUiHandler.postDelayed(hideSystemUiRunnable, 5000);
-                    }
                     return false;
                 }
             });
@@ -2940,26 +2948,10 @@ public class VideoActivity extends WatchActivity {
             }
         } else {
             resetVideo();
-            videoPlaying = true;
-
-            if (isActivityStopped) {
-                // Keep the background resolution running, but do not touch the UI/player yet.
-                // Save the URL, and let onResume handle the playback when the user returns.
-                videoUrl = shouldStream ? playableUrl : null;
-                if (!shouldStream) {
-                    downloadVideoTask = new DownloadVideoTask();
-                    downloadVideoTask.execute(targetUrl);
-                }
-                return;
-            }
-
-            applyOpenCoreLayoutFix();
-            attachVideoListeners();
 
             if (shouldStream) {
-                videoUrl = playableUrl;
-                videoView.setVisibility(View.VISIBLE);
-                loadVideoUri(playableUrl);
+                // 播放器已独立成库：解析出地址就直接交给全屏 PlayerActivity
+                launchWatchPlayer(playableUrl);
             } else {
                 videoUrl = null;
                 downloadVideoTask = new DownloadVideoTask();
@@ -3096,14 +3088,8 @@ public class VideoActivity extends WatchActivity {
                     launchExternalPlayer(Uri.parse(playableUrl));
                 } else {
                     resetVideo();
-                    videoUrl = playableUrl;
-                    videoPlaying = true;
                     if (isActivityStopped) return;
-                    applyOpenCoreLayoutFix();
-                    attachVideoListeners();
-
-                    videoView.setVisibility(View.VISIBLE);
-                    loadVideoUri(videoUrl);
+                    launchWatchPlayer(playableUrl);
                 }
             } else {
                 boolean isOffline = !Utils.hasConnection(context);

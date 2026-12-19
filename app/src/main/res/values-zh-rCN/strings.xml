@@ -177,4 +177,29 @@
     <string name="instance_connect_failed">无法连接到此实例。</string>
     <string name="fetch_video_url_failed">无法获取视频地址</string>
     <string name="download_failed_retries">多次尝试后仍无法下载。</string>
+
+    <!-- 语言选择：跟随系统 / 手动锁定 -->
+    <string name="settings_language">界面语言</string>
+    <string name="lang_auto">跟随系统</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_zh_tw">繁體中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_ru">Русский</string>
+    <string name="watch_ui_section">外观</string>
+    <string name="watch_ui_scale">界面缩放</string>
+    <string name="watch_ui_theme">主题</string>
+    <string name="watch_ui_shape">屏幕形状</string>
+    <string name="watch_ui_low_perf">低性能模式</string>
+    <string name="watch_ui_chin">圆屏下巴留白</string>
+    <string name="watch_ui_restart">已保存，重启应用后生效</string>
+    <string name="watch_ui_auto">自动</string>
+    <string name="watch_ui_light">浅色</string>
+    <string name="watch_ui_dark">深色</string>
+    <string name="watch_ui_round">圆屏</string>
+    <string name="watch_ui_square">方屏</string>
+    <string name="watch_ui_padding">横向边距</string>
+    <string name="watch_ui_rotary">表冠灵敏度</string>
+    <string name="watch_ui_off">关闭</string>
+    <string name="video">视频</string>
 </resources>

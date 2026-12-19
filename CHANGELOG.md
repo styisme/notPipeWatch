@@ -4,6 +4,20 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式**独立实现**（未包含其 GPL 代码），业务来自 notPipe（WTFPL）的取流与播放，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.7.0dev] - 2026-12-19
+
+### Added
+- **界面语言：自动选择 + 手动选择**：新增 `watch/WatchLocale`，走 `AppCompatDelegate.setApplicationLocales`——API 33+ 用系统 per-app language，低版本由 appcompat 以同一套机制回退，minSdk 14 同样生效。
+  - 设置页第一项为「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」，选中即写入 `notpipe_watch` 的 `language` 键，`NotPipe` 启动时套回去（老系统不记忆 per-app 语言，必须自己存），改完页面自动重建、无需重启。
+  - 「跟随系统」为默认值，等价于清空 per-app 语言，交回系统资源匹配（`zh-HK` 一类按系统规则落到 `zh-rTW` / `zh-rCN`）。
+  - 选 English 时回落到默认资源包（默认包即英文），不额外维护 `values-en`。
+
+### Fixed
+- **默认资源包里的中文残留**：`watch_ui_*` 与 `video` 先前只写进了默认包且是中文，英文环境下会显示中文标签；本版默认包改回英文，并把 15 个词条补齐到 `zh-rCN` / `zh-rTW` / `es` / `ru` 四套翻译。
+
+### Changed
+- 版本 `0.6.1dev` → `0.7.0dev`（新增功能按语义化升 MINOR），`versionCode 9` → `10`。
+
 ## [0.6.1dev] - 2026-12-19
 
 ### Changed

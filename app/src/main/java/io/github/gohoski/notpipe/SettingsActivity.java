@@ -6,6 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -22,6 +23,7 @@ import io.github.gohoski.notpipe.ui.InstanceSection;
 import io.github.gohoski.notpipe.watch.WatchActivity;
 import io.github.gohoski.notpipe.util.InstancesUpdater;
 import io.github.gohoski.notpipe.util.LegacyTask;
+import io.github.gohoski.notpipe.watch.WatchLocale;
 import io.github.gohoski.notpipe.watch.WatchPrefs;
 
 /**
@@ -202,7 +204,40 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
             }
         });
 
+        setupLanguageSection();
         setupWatchUiSection();
+    }
+
+    /**
+     * 语言分区：跟随系统，或锁定某门语言。改动立刻生效，页面会被系统重建。
+     */
+    private void setupLanguageSection() {
+        Spinner languageSpinner = (Spinner) findViewById(R.id.ui_language_spinner);
+        if (languageSpinner == null) return;
+
+        String[] labels = new String[WatchLocale.LABELS.length];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = getString(WatchLocale.LABELS[i]);
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context,
+                android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        languageSpinner.setAdapter(adapter);
+
+        final int currentIndex = WatchLocale.currentIndex();
+        languageSpinner.setSelection(currentIndex);
+        languageSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == currentIndex) return; // 首次回填不触发
+                WatchLocale.select(WatchLocale.TAGS[position]);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
     }
 
     /**

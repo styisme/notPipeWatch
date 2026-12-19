@@ -11,7 +11,8 @@ import android.content.SharedPreferences;
  *     <li>{@code density}：应用内 DPI，-1 表示跟随系统；</li>
  *     <li>{@code padding_x_percent} / {@code padding_y_percent}：页面四周留白百分比；</li>
  *     <li>{@code crown_step}：表冠一格滚动多少倍行高，0 表示关闭表冠；</li>
- *     <li>{@code round_screen}：圆屏适配开关。</li>
+ *     <li>{@code round_screen}：圆屏适配开关；</li>
+ *     <li>{@code language}：界面语言标签，空表示跟随系统。</li>
  * </ul>
  *
  * <p>为什么不直接用 Context.getSharedPreferences：页面会在 {@code attachBaseContext}
@@ -28,6 +29,8 @@ public final class WatchPrefs {
     public static final String KEY_PADDING_Y = "padding_y_percent";
     public static final String KEY_CROWN_STEP = "crown_step";
     public static final String KEY_ROUND = "round_screen";
+    /** 界面语言标签，空串表示跟随系统。 */
+    public static final String KEY_LANGUAGE = "language";
 
     /** 由 Application 启动时注入；未注入时所有读取返回默认值。 */
     private static SharedPreferences store;

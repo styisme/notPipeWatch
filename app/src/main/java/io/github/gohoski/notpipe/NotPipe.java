@@ -7,6 +7,7 @@ import android.os.Build;
 import io.github.gohoski.notpipe.api.Manager;
 import io.github.gohoski.notpipe.auth.AuthManager;
 import io.github.gohoski.notpipe.config.ConfigManager;
+import io.github.gohoski.notpipe.watch.WatchLocale;
 import io.github.gohoski.notpipe.watch.WatchPrefs;
 
 /**
@@ -24,6 +25,8 @@ public class NotPipe extends Application {
         appContext = this;
         // 偏好存储（DPI / 边距 / 圆屏 / 表冠），页面在 attachBaseContext 阶段就要读
         WatchPrefs.bind(this);
+        // 语言：跟随系统或用户锁定，必须在任何页面创建之前套用
+        WatchLocale.applyStored();
         // Let's initialize our one-time stuffs here :3
         // Initialize ConfigManager first (Manager depends on it)
         ConfigManager.init(this);

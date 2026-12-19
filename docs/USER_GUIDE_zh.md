@@ -1,6 +1,6 @@
 # notPipeWatch 使用指南（简体中文）
 
-适用版本：**v0.6.1dev**。界面语言跟随系统（内置 en / es / ru / zh-rCN / zh-rTW）。
+适用版本：**v0.7.0dev**。界面语言默认跟随系统，也可在设置里手动锁定（内置 zh-rCN / zh-rTW / en / es / ru 五套资源）。
 
 ---
 
@@ -8,12 +8,12 @@
 
 - 渠道：GitHub Release / HiWear 帖子附件。
 - 两个包：
-  - `notPipeWatch-v0.6.1dev-release.apk`（约 1.1MB，推荐日常用）
-  - `notPipeWatch-v0.6.1dev-debug.apk`（约 3.3MB，出问题时的排障包）
+  - `notPipeWatch-v0.7.0dev-release.apk`（约 1.1MB，推荐日常用）
+  - `notPipeWatch-v0.7.0dev-debug.apk`（约 3.3MB，出问题时的排障包）
 - **包名与官方 notPipe 相同**（`io.github.gohoski.notpipe`），两者不能并存，装前请先卸载官方版。
 - 最低 Android 4.0（API 14），targetSdk 26。
 
-安装方式（手表）：`adb install -r notPipeWatch-v0.6.1dev-release.apk`，或在手表端用文件管理器点开安装。
+安装方式（手表）：`adb install -r notPipeWatch-v0.7.0dev-release.apk`，或在手表端用文件管理器点开安装。
 
 ---
 
@@ -56,6 +56,7 @@ notPipe 不直连 YouTube，需要经一个后端实例取流。三种后端任�
 
 | 分组 | 项 | 取值 | 作用 |
 | --- | --- | --- | --- |
+| 外观 | 界面语言 | 跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский | 默认跟随系统；选完页面自动重建，不用重启 |
 | 外观 | 界面缩放 | 默认 / 160 / 200 / 240 / 280 dpi | 应用内 DPI，改完回桌面重进生效 |
 | 外观 | 横向边距 | 0 / 3 / 5 / 8 % | 页面左右留白，纵向自动取一半 |
 | 外观 | 表冠灵敏度 | 关 / 2× / 3× / 5× | 拨一格表冠滚动多少，默认 3× |

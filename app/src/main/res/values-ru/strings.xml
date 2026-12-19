@@ -198,4 +198,29 @@
     <string name="fetch_video_url_failed">Не удалось получить ссылку на видео</string>
     <string name="download_failed_retries">Загрузка не удалась после нескольких попыток.</string>
     <string name="show_instance_list">Показать список инстансов</string>
+
+    <!-- 语言选择：跟随系统 / 手动锁定 -->
+    <string name="settings_language">Язык интерфейса</string>
+    <string name="lang_auto">Как в системе</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_zh_tw">繁體中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_ru">Русский</string>
+    <string name="watch_ui_section">Внешний вид</string>
+    <string name="watch_ui_scale">Масштаб интерфейса</string>
+    <string name="watch_ui_theme">Тема</string>
+    <string name="watch_ui_shape">Форма экрана</string>
+    <string name="watch_ui_low_perf">Энергосберегающий режим</string>
+    <string name="watch_ui_chin">Отступ снизу (круглый экран)</string>
+    <string name="watch_ui_restart">Сохранено, применится после перезапуска</string>
+    <string name="watch_ui_auto">Авто</string>
+    <string name="watch_ui_light">Светлая</string>
+    <string name="watch_ui_dark">Тёмная</string>
+    <string name="watch_ui_round">Круглый</string>
+    <string name="watch_ui_square">Квадратный</string>
+    <string name="watch_ui_padding">Боковые отступы</string>
+    <string name="watch_ui_rotary">Чувствительность головки</string>
+    <string name="watch_ui_off">Выкл.</string>
+    <string name="video">Видео</string>
 </resources>

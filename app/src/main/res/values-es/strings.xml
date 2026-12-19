@@ -111,4 +111,29 @@
     <string name="download_speed">%d KB/s</string>
     <string name="download_progress_percent">%1$d%% (%2$d KB/s)</string>
     <string name="download_progress_mb">%1$.1f MB (%2$d KB/s)</string>
+
+    <!-- 语言选择：跟随系统 / 手动锁定 -->
+    <string name="settings_language">Idioma de la interfaz</string>
+    <string name="lang_auto">Seguir el sistema</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_zh_tw">繁體中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_ru">Русский</string>
+    <string name="watch_ui_section">Apariencia</string>
+    <string name="watch_ui_scale">Escala de la interfaz</string>
+    <string name="watch_ui_theme">Tema</string>
+    <string name="watch_ui_shape">Forma de pantalla</string>
+    <string name="watch_ui_low_perf">Modo de bajo consumo</string>
+    <string name="watch_ui_chin">Margen inferior (pantalla redonda)</string>
+    <string name="watch_ui_restart">Guardado: se aplica al reiniciar</string>
+    <string name="watch_ui_auto">Automático</string>
+    <string name="watch_ui_light">Claro</string>
+    <string name="watch_ui_dark">Oscuro</string>
+    <string name="watch_ui_round">Redonda</string>
+    <string name="watch_ui_square">Cuadrada</string>
+    <string name="watch_ui_padding">Margen lateral</string>
+    <string name="watch_ui_rotary">Sensibilidad de la corona</string>
+    <string name="watch_ui_off">Desactivado</string>
+    <string name="video">Vídeo</string>
 </resources>

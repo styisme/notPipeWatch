@@ -9,7 +9,7 @@
 ## 1. 版本号与提交规范
 
 - 语义化：修 bug 只升 PATCH，新增功能或文档升 MINOR，破坏兼容才升 MAJOR。
-- `versionCode = 主 * 10000 + 次 * 100 + 修订`。当前 `0.7.0dev` → `versionCode 10`（dev 阶段沿用 notPipe 的递增序号，正式版起按公式重排）。
+- `versionCode = 主 * 10000 + 次 * 100 + 修订`。当前 `0.8.0dev` → `versionCode 11`（dev 阶段沿用 notPipe 的递增序号，正式版起按公式重排）。
 - 每个版本在 `CHANGELOG.md` 顶部加一条，含 Added / Fixed / Notes。
 - 提交信息格式：`feat: …` / `fix: …` / `chore(release): 0.6.1dev — …`。
 

@@ -136,4 +136,11 @@
     <string name="watch_ui_rotary">Sensibilidad de la corona</string>
     <string name="watch_ui_off">Desactivado</string>
     <string name="video">Vídeo</string>
+    <string name="menu_open">Menú</string>
+    <string name="menu_title">Navegar</string>
+    <string name="search_hint">Buscar</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_speed">Velocidad</string>
+    <string name="player_speed_format">%1$s×</string>
 </resources>

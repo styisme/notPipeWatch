@@ -9,15 +9,6 @@
     <!-- 顶栏：返回箭头 + 页码 + 表盘时钟（哔哩终端 activity_base 的结构） -->
     <include layout="@layout/view_top" />
 
-    <!-- 药丸分页条，替代原生 TabWidget -->
-    <io.github.gohoski.notpipe.ui.watch.WatchTabStrip
-        android:id="@+id/tab_strip"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/page_padding_horizontal"
-        android:layout_marginRight="@dimen/page_padding_horizontal"
-        android:layout_marginBottom="2dp" />
-
     <FrameLayout
         android:id="@+id/tabs_content"
         android:layout_width="fill_parent"

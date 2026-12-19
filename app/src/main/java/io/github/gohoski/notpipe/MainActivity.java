@@ -16,6 +16,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
@@ -48,7 +49,7 @@ import io.github.gohoski.notpipe.data.VideoInfo;
 import io.github.gohoski.notpipe.ui.AutoCompleteAdapter;
 import io.github.gohoski.notpipe.ui.VideoAdapter;
 import io.github.gohoski.notpipe.watch.WatchActivity;
-import io.github.gohoski.notpipe.ui.watch.WatchTabStrip;
+import io.github.gohoski.notpipe.watch.WatchMenuView;
 import io.github.gohoski.notpipe.ui.watch.WatchUi;
 import io.github.gohoski.notpipe.util.ChannelIconResolver;
 import io.github.gohoski.notpipe.util.ImageLoader;
@@ -368,21 +369,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
             setAdapterForView(listView, adapter);
         }
 
-        // 药丸分页条取代原生 TabHost（哔哩终端在手表上同样不用 TabWidget）
-        WatchTabStrip tabStrip = (WatchTabStrip) findViewById(R.id.tab_strip);
-        if (tabStrip != null) {
-            tabStrip.setTabs(new String[] {
-                    getString(R.string.tab_home),
-                    getString(R.string.tab_subscriptions),
-                    getString(R.string.tab_you)
-            });
-            tabStrip.setOnTabChangedListener(new WatchTabStrip.OnTabChangedListener() {
-                @Override
-                public void onTabChanged(int index) {
-                    showTab(index);
-                }
-            });
-        }
+        // 主功能收进右上角菜单（哔哩终端的手表主页就是这样进功能列表的，不铺常驻 Tab）
+        setupPageMenu();
         showTab(0);
 
         setupSubscriptionsList();
@@ -453,6 +441,57 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         }
     }
 
+    /** 当前所在主页（0 热门 / 1 订阅 / 2 我的）。 */
+    private int currentPage = 0;
+
+    /**
+     * 右上角菜单：把三个主页、搜索、设置收一枚按钮里，顶栏右侧不再常驻一排 Tab。
+     */
+    private void setupPageMenu() {
+        bindMenu(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showMenu(getString(R.string.menu_title),
+                        new String[] {
+                                getString(R.string.tab_home),
+                                getString(R.string.tab_subscriptions),
+                                getString(R.string.tab_you),
+                                getString(R.string.search_hint),
+                                getString(R.string.settings)
+                        },
+                        currentPage,
+                        new WatchMenuView.OnMenuSelectedListener() {
+                            @Override
+                            public void onMenuSelected(int index) {
+                                if (index == 3) {
+                                    focusSearchField();
+                                } else if (index == 4) {
+                                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                                } else {
+                                    showTab(index);
+                                }
+                            }
+                        });
+            }
+        });
+    }
+
+    /** 菜单里的“搜索”：回到首页列表顶部并把焦点丢进搜索框。 */
+    private void focusSearchField() {
+        showTab(0);
+        if (listView != null) listView.setSelection(0);
+        if (searchQuery == null) return;
+        searchQuery.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                searchQuery.requestFocus();
+                searchQuery.showDropDown();
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(searchQuery, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }, 120);
+    }
+
     /**
      * 切换三个主页签：热门 / 订阅 / 我的。
      */
@@ -464,10 +503,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         if (subscriptions != null) subscriptions.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
         if (me != null) me.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
 
-        WatchTabStrip strip = (WatchTabStrip) findViewById(R.id.tab_strip);
-        if (strip != null && strip.getCurrentTab() != index) {
-            strip.setCurrentTab(index);
-        }
+        currentPage = index;
         setPageTitle(getString(index == 0 ? R.string.tab_home
                 : index == 1 ? R.string.tab_subscriptions : R.string.tab_you));
 
@@ -1312,8 +1348,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
             View noPopularView = findViewById(R.id.no_popular);
             if (noPopularView != null) noPopularView.setVisibility(View.GONE);
             // Switch to Home tab to show new feed
-            WatchTabStrip strip = (WatchTabStrip) findViewById(R.id.tab_strip);
-            if (strip != null) strip.setCurrentTab(0);
+            showTab(0);
             new PopularTask().execute();
         }
     }

@@ -44,6 +44,11 @@ public abstract class WatchActivity extends AppCompatActivity {
     protected int pageNameId = R.id.pageName;
     /** 时钟控件的 id。 */
     protected int clockId = R.id.timeText;
+    /** 顶栏右上角菜单按钮的 id。 */
+    protected int menuButtonId = R.id.menuButton;
+
+    /** 顶栏右上角是否换成了菜单按钮（换成后时钟让位）。 */
+    private boolean menuBound;
 
     // ---------------------------------------------------------------- 生命周期
 
@@ -163,27 +168,58 @@ public abstract class WatchActivity extends AppCompatActivity {
         setPageTitle(titleRes);
     }
 
-    /** 圆屏下的顶栏排布：页码两侧留白、时钟居中。 */
+    /** 圆屏下的顶栏排布：页码两侧留白、时钟居中；有菜单时右侧再让一格。 */
     protected void applyRoundLayout() {
         TextView label = findViewById(pageNameId);
         if (label == null) return;
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
 
-        if (!WatchPrefs.isRoundScreen()) return;
+        int menuPad = menuBound ? dp(22) : 0;
+
+        if (!WatchPrefs.isRoundScreen()) {
+            label.setPadding(dp(4), label.getPaddingTop(), dp(4) + menuPad, label.getPaddingBottom());
+            return;
+        }
 
         int sidePad = (int) (contentWidth * 0.11f);
         int vertPad = (int) (contentWidth * 0.02f);
-        label.setPadding(sidePad, vertPad, sidePad, 0);
+        label.setPadding(sidePad, vertPad, sidePad + menuPad, 0);
 
         View clock = findViewById(clockId);
-        if (clock != null) {
+        if (clock != null && !menuBound) {
             RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
             clock.setLayoutParams(lp);
             clock.setAlpha(0.85f);
         }
+    }
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /**
+     * 把顶栏右上角换成菜单按钮（哔哩终端在主页面就是这么进入功能列表的）。
+     *
+     * <p>换上之后时钟让位，页码右侧多留一格，避免长标题压住按钮。
+     */
+    public void bindMenu(View.OnClickListener listener) {
+        View button = findViewById(menuButtonId);
+        if (button == null || listener == null) return;
+        menuBound = true;
+        button.setVisibility(View.VISIBLE);
+        button.setOnClickListener(listener);
+        View clock = findViewById(clockId);
+        if (clock != null) clock.setVisibility(View.GONE);
+        applyRoundLayout();
+    }
+
+    /** 在 content 根容器上弹出菜单。 */
+    public WatchMenuView showMenu(CharSequence title, String[] items, int checked,
+                                  WatchMenuView.OnMenuSelectedListener listener) {
+        return WatchMenuView.showIn(this, title, items, checked, listener);
     }
 
     // ---------------------------------------------------------------- 退出

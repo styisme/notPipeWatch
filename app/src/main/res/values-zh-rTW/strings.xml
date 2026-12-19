@@ -202,4 +202,11 @@
     <string name="watch_ui_rotary">錶冠靈敏度</string>
     <string name="watch_ui_off">關閉</string>
     <string name="video">影片</string>
+    <string name="menu_open">選單</string>
+    <string name="menu_title">瀏覽</string>
+    <string name="search_hint">搜尋</string>
+    <string name="player_play">播放</string>
+    <string name="player_pause">暫停</string>
+    <string name="player_speed">倍速</string>
+    <string name="player_speed_format">%1$s×</string>
 </resources>

@@ -11,8 +11,8 @@ android {
         // 底座是哔哩终端（minSdk 14），业务层来自 notPipe
         minSdk 14
         targetSdk 26
-        versionCode 10
-        versionName "0.7.0dev"
+        versionCode 11
+        versionName "0.8.0dev"
     }
 
     buildTypes {

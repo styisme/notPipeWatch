@@ -223,4 +223,11 @@
     <string name="watch_ui_rotary">Чувствительность головки</string>
     <string name="watch_ui_off">Выкл.</string>
     <string name="video">Видео</string>
+    <string name="menu_open">Меню</string>
+    <string name="menu_title">Разделы</string>
+    <string name="search_hint">Поиск</string>
+    <string name="player_play">Играть</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_speed">Скорость</string>
+    <string name="player_speed_format">%1$s×</string>
 </resources>

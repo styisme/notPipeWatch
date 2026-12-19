@@ -138,6 +138,8 @@ public class VideoActivity extends WatchActivity {
     private boolean isFullscreenMode = false; // Unified field tracking active full screen state
     private boolean isVideoViewNeedsReload = true; // Tracks if VideoView lost its surface bounds
     private String resolvedQuality = null;
+    /** 自绘播放控制层（进度 / 播放暂停 / 倍速 / 全屏 / 手势），替代系统 MediaController。 */
+    private io.github.gohoski.notpipe.watch.player.WatchPlayerBar playerBar;
     private boolean isActivityStopped = false;
 
     private boolean hasAddedToHistory = false;
@@ -839,9 +841,8 @@ public class VideoActivity extends WatchActivity {
                         AspectRatioVideoView arvv = (AspectRatioVideoView) videoView;
                         arvv.setVideoDimensions(mp.getVideoWidth(), mp.getVideoHeight());
 
-                        MediaController mc = new MediaController(context);
-                        //mc.setAnchorView(videoFrame);
-                        videoView.setMediaController(mc);
+                        videoView.setMediaController(null); // 控制层由 WatchPlayerBar 自己画
+                        if (playerBar != null) playerBar.bindPlayer(mp);
 
                         if (isOpencore) {
                             videoView.postDelayed(new Runnable() {
@@ -1070,6 +1071,29 @@ public class VideoActivity extends WatchActivity {
         }
     }
 
+    /**
+     * 表冠转动：直接前后跳 5 秒（哔哩终端在手表播放器上也把拨轮接到进度上）。
+     */
+    @Override
+    public boolean onGenericMotionEvent(android.view.MotionEvent event) {
+        if (playerBar != null && android.os.Build.VERSION.SDK_INT >= 18
+                && event.getAction() == android.view.MotionEvent.ACTION_SCROLL) {
+            boolean rotary = false;
+            try {
+                rotary = event.isFromSource(android.view.InputDevice.SOURCE_ROTARY_ENCODER);
+            } catch (Exception ignored) {
+            }
+            if (rotary) {
+                float axis = event.getAxisValue(android.view.MotionEvent.AXIS_SCROLL);
+                if (axis != 0f) {
+                    playerBar.seekBy(axis > 0 ? 5000 : -5000);
+                    return true;
+                }
+            }
+        }
+        return super.onGenericMotionEvent(event);
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
@@ -1096,6 +1120,7 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (playerBar != null) playerBar.onRelease();
         systemUiHandler.removeCallbacks(hideSystemUiRunnable);
         scrollHandler.removeCallbacks(scrollCheckRunnable);
         externalPlayerHandler.removeCallbacks(externalPlayerRestoreRunnable);
@@ -1122,6 +1147,7 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (playerBar != null) playerBar.setActive(false);
         stopPositionTracking();
         if (videoView != null) {
             try {
@@ -1168,6 +1194,7 @@ public class VideoActivity extends WatchActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (playerBar != null) playerBar.setActive(true);
         if (video != null) {
             setupAuthUI();
             if (!videoPlaying && thumbnail != null) {
@@ -1376,6 +1403,27 @@ public class VideoActivity extends WatchActivity {
         commentsLoading = (ProgressBar) findViewById(R.id.comments_loading);
         scrollView = (ScrollView) findViewById(R.id.scroll_view);
         tabsScrollView = findViewById(R.id.tabs_scroll_view);
+
+        if (videoView != null && videoFrame != null) {
+            playerBar = new io.github.gohoski.notpipe.watch.player.WatchPlayerBar(this, videoView);
+            videoFrame.addView(playerBar, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            playerBar.setOnPlayStateListener(new io.github.gohoski.notpipe.watch.player.WatchPlayerBar.OnPlayStateListener() {
+                @Override
+                public void onPlayStateChanged(boolean playing) {
+                    videoPlaying = playing;
+                }
+            });
+            playerBar.setOnFullscreenClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (isFullscreenMode) exitFullscreenMode();
+                    else enterFullscreenMode();
+                }
+            });
+            // 旧的大号播放按钮由控制层接管
+            if (play != null) play.setVisibility(View.GONE);
+        }
     }
 
     private void setupAdapters() {

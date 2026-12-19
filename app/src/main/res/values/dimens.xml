@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 小屏节奏：6dp 页边距 / 2dp 行距 / 6dp 卡片圆角 -->
+    <dimen name="page_padding_horizontal">6dp</dimen>
+    <dimen name="list_margin_vertical">2dp</dimen>
+    <dimen name="card_padding">6dp</dimen>
+    <dimen name="card_round">6dp</dimen>
+    <dimen name="card_stroke">0dp</dimen>
+    <dimen name="topbar_height">30dp</dimen>
+    <dimen name="text_title">14sp</dimen>
+    <dimen name="text_body">13sp</dimen>
+    <dimen name="text_caption">11sp</dimen>
+    <dimen name="linearlayout_divider">1dp</dimen>
+</resources>

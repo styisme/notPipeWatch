@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 历史记录卡片（"我的"页） -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/list_margin_vertical"
+    android:paddingBottom="@dimen/list_margin_vertical"
+    android:descendantFocusability="blocksDescendants">
+
+    <LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/watch_card"
+        android:clickable="true"
+        android:orientation="horizontal"
+        android:padding="6dip">
+
+        <FrameLayout
+            android:layout_width="88dip"
+            android:layout_height="wrap_content">
+
+            <io.github.gohoski.notpipe.ui.AspectRatioImageView
+                android:id="@+id/video_thumbnail"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:scaleType="centerCrop"
+                tools:src="@android:color/white" />
+
+            <TextView
+                android:id="@+id/duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|right"
+                android:layout_margin="3dip"
+                android:background="@drawable/watch_badge"
+                android:paddingLeft="3dip"
+                android:paddingRight="3dip"
+                android:textColor="@color/text_primary"
+                android:textSize="9sp"
+                android:visibility="gone"
+                tools:text="00:00"
+                tools:visibility="visible" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingLeft="8dip">
+
+            <TextView
+                android:id="@+id/video_title"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Example title" />
+
+            <TextView
+                android:id="@+id/channel_title"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dip"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp"
+                tools:text="Channel" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

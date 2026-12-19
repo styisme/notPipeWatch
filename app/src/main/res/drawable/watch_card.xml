@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 卡片：深灰底 + 1dp 描边，按下变亮，替代哔哩终端的 MaterialCardView -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/card_round" />
+            <solid android:color="@color/card_pressed" />
+            <stroke android:width="@dimen/card_stroke" android:color="@color/card_stroke" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/card_round" />
+            <solid android:color="@color/card" />
+            <stroke android:width="@dimen/card_stroke" android:color="@color/card_stroke" />
+        </shape>
+    </item>
+</selector>

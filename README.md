@@ -1,0 +1,105 @@
+**简体中文** | [English](README_EN.md)
+
+📖 **使用指南**：[简体中文版](docs/USER_GUIDE_zh.md)
+
+# notPipeWatch
+
+> notPipe 的手表版。界面按"顶栏页码 + 药丸分页 + 深色圆角卡片 + 表冠滚动"这套手表范式重新实现，业务层沿用 notPipe 的 YouTube / Invidious / Piped / Yt2009 取流能力。
+
+[![Version](https://img.shields.io/badge/version-0.6.1dev-512BD4)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
+[![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
+
+---
+
+## ⚠️ AI 生成声明
+
+> **本项目由 AI 辅助生成。**
+>
+> - **AI 深度参与部分**：把 notPipe 的业务树整包迁移到新工程、按手表范式重写界面层（`WatchActivity` / `WatchClockView` / `WatchPrefs` / `WatchUi` / `WatchTabStrip` / `WatchList` 与全部布局资源）、以及本套文档。
+> - **开发者负责部分**：方向决策、真机测试与验收、Bug 定位、发布决策。
+>
+> 详细边界与踩到的坑见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)。
+
+---
+
+## 📦 版本与来源
+
+当前版本：**v0.6.1dev**，完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+| 部分 | 来源 | 许可 |
+| --- | --- | --- |
+| 业务层（取流、播放、缓存、五个页面的业务逻辑） | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
+| JSON 解析（`cc.nnproject.json`，源码内联） | Arman Jussupgaliyev | MIT（见 `LICENSE-NNJSON`） |
+| 界面层（基类、时钟、表冠、主题、布局、图标） | 本工程自行实现 | MIT |
+
+> **界面层的设计灵感来自 [哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**（GPL-3.0）：顶栏页码 + 表盘时钟、点顶栏返回、圆屏内缩、表冠滚动这些交互形态是照它在手表上的观感做的；但**没有使用它的任何源代码、布局或资源文件**。v0.6.0dev 曾直接复用其代码（因此当时只能按 GPL-3.0 发布），v0.6.1dev 已把这部分全部重写删除。来源与边界详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
+
+---
+
+## ✨ 核心特性
+
+### ⌚ 小屏上必须处理好的四件事
+- **顶栏页码 + 表盘时钟**：左侧返回箭头与页码，右侧自绘小时钟（`WatchClockView`，半分钟刷新），五个页面统一 `<include>` 同一份 `view_top`。
+- **点顶栏返回**：整条顶栏可点，小屏上比找箭头好按；菜单键与表冠主键（KEYCODE 285）同样退出当前页。
+- **应用内 DPI 缩放**：`attachBaseContext` 里重建带 `densityDpi` 的 Context，绕过 Android 11+ 的系统限制，设置页给 默认 / 160 / 200 / 240 / 280 五档。
+- **全局留白 + 圆屏模式**：按百分比给根视图加内边距；圆屏开启后页码两侧各让出 11% 屏宽、时钟居中，纵向再给下巴多留 3%。
+
+### 🎨 三个自写的手表件
+- **`WatchUi`**：dp 换算、圆屏判定（偏好开关 + 宽高比 0.95~1.05）、列表内边距（圆屏 12dp / 方屏 6dp）、卡片背景与配色取用。
+- **`WatchTabStrip`**：药丸分页条替代原生 `TabWidget`，选中态填强调色 `#FBFB87`，文字走深色。
+- **`WatchList`**：`ListView` + 表冠（监听 `SOURCE_ROTARY_ENCODER`，倍率读偏好，默认 3×），按行高做阻尼滚动。
+
+### 🎬 notPipe 的能力原样保留
+- **多后端取流**：Invidious、Piped、Yt2009、TypeType、YtApiLegacy，实例列表可远程更新。
+- **播放与缓存**：`VideoActivity` 的播放器、`VideoCache` / `VideoStorage` / `VideoContentProvider` 全部照搬。
+- **频道、搜索、订阅、历史**：首页分页与 `ChannelActivity` 的业务逻辑未改。
+
+---
+
+## 📱 快速上手
+
+下载：
+
+- GitHub Release：<https://github.com/styisme/notPipeWatch/releases>
+- HiWear 资源页：<https://bbs.hiwear.net/resources/3794/>
+
+步骤：
+
+1. 侧载 release APK（约 1.1MB）或 debug APK（约 3.3MB，可断点）。
+2. 首次启动进设置页填实例地址（Invidious / Piped / Yt2009 任一可用实例），或直接走默认公共实例。
+3. 主界面药丸分页切换 首页 / 搜索 / 订阅 / 历史；拨表冠或滑动滚动列表。
+4. 设置页可调：界面缩放、横向边距、表冠灵敏度、圆屏模式。
+
+详细步骤与排障见 [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md)。
+
+---
+
+## 🛠️ 自行编译
+
+```bash
+export JAVA_HOME=/path/to/jdk17
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew :app:assembleDebug        # 或 :app:assembleRelease
+```
+
+- **Gradle 8.10.2 + AGP 8.7.3 + JDK 17**，compileSdk 33 / minSdk 14 / targetSdk 26。
+- **只有一个外部依赖**：`androidx.appcompat:appcompat:1.6.1`。JSON、表冠、时钟、卡片全部自带实现，没有 material、没有 Kotlin、没有 Gson。
+- JDK 17 若报 `PKIX path building failed`，加 `JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts"`。
+
+---
+
+## 🚧 架构局限性与风险提示（极度重要）
+
+1. **尚未真机验证**：构建环境无 `/dev/kvm`，模拟器起不来。当前只通过资源链接、Java 编译、`aapt2 dump badging`、五页面 `findViewById` 与布局 id 的静态核对。
+2. **release 包未做功能回归**：release 开了 R8 压缩与资源收缩（约 1.1MB），debug 约 3.3MB。若 release 异常而 debug 正常，请优先用 debug 包定位混淆问题。
+3. **公共实例随时会挂**：取流依赖第三方 Invidious / Piped / Yt2009 实例，实例失效不是本 App 能修的，请在设置页换实例。
+4. **包名与官方冲突**：`applicationId` 仍是 `io.github.gohoski.notpipe`，不能与官方 notPipe 互相覆盖安装，装之前请先卸载官方版。
+5. **v0.6.0dev → v0.6.1dev 会重置设置**：偏好文件从 `bili_terminal` 改名为 `notpipe_watch`，旧设置不会迁移，重新调一次即可。
+
+---
+
+## 📄 许可
+
+MIT。业务层来自 notPipe（WTFPL v2），JSON 来自 `cc.nnproject.json`（MIT，保留 `LICENSE-NNJSON`）。二次分发请保留 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) 中的署名与致谢。

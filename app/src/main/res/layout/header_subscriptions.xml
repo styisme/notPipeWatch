@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 订阅页顶部频道条：竖向滚动的小卡片列表 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/channels_header"
+    android:layout_width="fill_parent"
+    android:layout_height="46dp"
+    android:layout_marginLeft="@dimen/page_padding_horizontal"
+    android:layout_marginRight="@dimen/page_padding_horizontal"
+    android:scrollbars="none"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/channels_strip"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="2dip"
+        android:paddingBottom="2dip" />
+</ScrollView>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 手表主题：全屏、无标题栏、纯黑底。
+         只依赖 appcompat（Theme.AppCompat.NoActionBar），不引入 material，
+         这样 minSdk 可以一直保持在 14，界面上的控件也全是原生 TextView / Button。 -->
+    <style name="Theme.NotPipeWatch" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowIsTranslucent">false</item>
+
+        <!-- 配色：纯黑底 + 米白正文 + 浅黄强调 -->
+        <item name="colorPrimary">@color/bg</item>
+        <item name="colorPrimaryDark">@color/bg</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:colorForeground">@color/text_primary</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorControlNormal">@color/text_tertiary</item>
+
+        <!-- 全局控件默认样式 -->
+        <item name="android:textViewStyle">@style/Watch.Text</item>
+        <item name="android:editTextStyle">@style/Watch.EditText</item>
+        <item name="android:buttonStyle">@style/Watch.Button</item>
+    </style>
+
+    <!-- 顶层也保留 AppTheme 这个名字，老的引用点不至于断 -->
+    <style name="AppTheme" parent="Theme.NotPipeWatch" />
+
+    <!-- 全局文字：默认白色 13sp，与哔哩终端的 14sp 正文对齐后再按表盘缩小一档 -->
+    <!-- 点号命名的父样式占位：Watch.Text / Watch.Title 等继承自它 -->
+    <style name="Watch" />
+
+    <style name="Watch.Text">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="Watch.Title">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Watch.Caption">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+    </style>
+
+    <style name="Watch.Section">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <!-- 顶栏页码：单行、加粗、居中留给表盘时钟 -->
+    <style name="Watch.TopBarTitle">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Watch.Button">
+        <item name="android:background">@drawable/watch_button</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+    </style>
+
+    <style name="Watch.EditText">
+        <item name="android:background">@drawable/watch_input</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:paddingTop">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+    </style>
+
+    <style name="Watch.Card">
+        <item name="android:background">@drawable/watch_card</item>
+        <item name="android:padding">@dimen/card_padding</item>
+    </style>
+
+</resources>

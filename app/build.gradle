@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.gohoski.notpipe'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "io.github.gohoski.notpipe"
+        // 底座是哔哩终端（minSdk 14），业务层来自 notPipe
+        minSdk 14
+        targetSdk 26
+        versionCode 9
+        versionName "0.6.1dev"
+    }
+
+    buildTypes {
+        release {
+            // 手表版：开启压缩与混淆，体积优先；用 debug 签名便于侧载测试
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}

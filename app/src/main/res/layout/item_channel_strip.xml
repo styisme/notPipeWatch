@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 订阅频道行：头像 + 频道名，选中时头像描边高亮 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/watch_card"
+    android:clickable="true"
+    android:gravity="center_vertical"
+    android:layout_marginTop="2dip"
+    android:layout_marginBottom="2dip"
+    android:orientation="horizontal"
+    android:padding="5dip">
+
+    <ImageView
+        android:id="@+id/channel_thumb"
+        android:layout_width="30dip"
+        android:layout_height="30dip"
+        android:background="@drawable/channel_thumb_border"
+        android:padding="1dip"
+        android:scaleType="centerCrop"
+        tools:src="@android:color/white" />
+
+    <TextView
+        android:id="@+id/channel_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dip"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/text_primary"
+        android:textSize="12sp"
+        tools:text="Channel" />
+</LinearLayout>

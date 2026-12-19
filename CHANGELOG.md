@@ -1,0 +1,48 @@
+# Changelog
+
+本文件记录版本更新历史，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
+
+> **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式**独立实现**（未包含其 GPL 代码），业务来自 notPipe（WTFPL）的取流与播放，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
+
+## [0.6.1dev] - 2026-12-19
+
+### Changed
+- **许可改为 MIT，界面层改为独立实现**：v0.6.0dev 直接复用了哔哩终端（GPL-3.0）的 `BaseActivity`、主题/样式、10 个 drawable 与顶栏结构，导致整个工程只能按 GPL-3.0 发布。本版把这些文件全部删除并重写：
+  - 新增 `watch/WatchActivity`（密度缩放、留白、顶栏、按键退出、圆屏排布拆成独立方法）、`watch/WatchClockView`（自绘 `Canvas` 时钟，半分钟刷新）、`watch/WatchPrefs`（类型化偏好封装，键名 `density` / `padding_x_percent` / `padding_y_percent` / `crown_step` / `round_screen`）。
+  - 主题改为自写 `Theme.NotPipeWatch`，父级 `Theme.AppCompat.NoActionBar`。
+  - 返回箭头改为自绘矢量 `ic_watch_back`；删除 10 个与哔哩终端逐字节相同的 drawable。
+  - 已比对：本工程 868 个文件与哔哩终端**零字节级重复**；长代码行比对只剩 `onCreate(Bundle)`、`findViewById(...)` 一类通用写法。
+- **去掉 material 依赖**：工程里没有任何 Material 组件，主题也不再依赖 `Theme.MaterialComponents`，现在唯一外部依赖是 `appcompat 1.6.1`。release 体积从 1.9MB 降到 1.1MB，debug 从 9.0MB 降到 3.3MB。
+- **偏好文件名** `bili_terminal` → `notpipe_watch`。升级后设置会重置一次。
+
+### Fixed
+- **`isDestroyed()` 重写引起的退出判断冗余**：新基类里改用 `super.isDestroyed()` 做早退，避免对已销毁页面重复 `finish()`。
+
+### Notes
+- 仓库历史已重写为单条初始提交，v0.6.0dev 的提交与二进制从 GitHub 与 HiWear 一并撤下，当前 main 与全部 release 资产均为独立实现。
+- 仍未真机验证（构建机无 `/dev/kvm`）。
+
+## [0.6.0dev] - 2026-12-19
+
+### Added
+- **以哔哩终端为底座的新工程**：新建 `notPipeWatch`，业务代码整包迁入 `io.github.gohoski.notpipe`，底座代码落 `com.RobinNotBad.BiliClient`（`BaseActivity`、`TextClock`、`RotaryScrollView`、`SharedPreferencesUtil`）。
+- **`view_top` 顶栏**：复刻 `activity_base.xml` 的 top 区（`@id/top`、`@id/pageName`、`TextClock`），五个页面统一 `<include>`，替换掉原先的 `WatchTopBar`。
+- **三个手表件**：`WatchUi`（dp / 圆屏判定 / 列表留边 / 卡片背景）、`WatchTabStrip`（药丸分页）、`WatchList`（ListView + 表冠，读 `ui_rotatory_scroll`，默认 3×）。
+- **设置页改为哔哩终端偏好项**：界面缩放（`density`）、横向边距（`paddingH/V_percent`）、表冠灵敏度（`ui_rotatory_scroll` / `ui_rotatory_enable`）、圆屏模式（`player_ui_round`），偏好文件 `bili_terminal`。
+- **哔哩终端视觉资产**：`Theme.BiliClient`、`CardStyle` / `ButtonStyle` / `EditTextStyle` / `SwitchCompatStyle`、`arrow_back` 等图标、`#CC262626` 6dp 圆角卡片与 `#EBE0E2` 文字。
+
+### Fixed
+- **`accent` 色值位长错误**：写成 `#FFFBFB8787`（10 位），aapt2 报 `invalid color`，且错误行号指到 appcompat / core 的 `values.xml`，极易误判成依赖冲突。改为 `#FFFBFB87` / `#E6FBFB87`。
+- **`biliclient_styles.xml` 里的非法文本行**：`#设置默认字体大小…` 这句裸注释混进了 `<style>`，已清掉。
+- **缺失资源**：补 `dimen/linearlayout_divider`（`drawable/empty.xml` 依赖）、`string/video`（manifest 依赖），删掉与 `do_not_translate.xml` 重复的 `string/app_name`。
+- **`cc.nnproject.json` 未随迁**：业务层 JSON 解析全挂，补拷 `cc/nnproject` 源码树（7 个类）。
+- **`R` 包名残留**：`WatchUi` / `WatchTabStrip` 仍 `import com.RobinNotBad.BiliClient.R`，改为 `io.github.gohoski.notpipe.R`。
+- **`onRetainNonConfigurationInstance` 编译失败**：activity 1.6+ 已把它改 final，`MainActivity` / `LoginActivity` 改用 `onRetainCustomNonConfigurationInstance()`，读取端 `getLastNonConfigurationInstance()` 不变。
+- **AGP 8 默认关闭 `BuildConfig`**：`HttpClient` 引用 `BuildConfig` 报错，显式开 `buildFeatures { buildConfig true }`。
+- **`R.id.topbar` 悬空**：布局已换成 `view_top`，五个页面的 `bindTopBar(R.id.topbar, …)` 与 `VideoActivity.toggleActionBar` 找不到 id。补 `values/ids.xml` 声明，全屏时改为隐藏 `R.id.top`。
+
+### Notes
+- 工具链：Gradle 8.10.2 + AGP 8.7.3 + JDK 17，compileSdk 33 / minSdk 14 / targetSdk 26。
+- 依赖：`appcompat 1.6.1` + `material 1.5.0`。material 1.12 要求 minSdk 19，与哔哩终端的 minSdk 14 冲突，故不升。
+- 产物：release 1.9MB（R8 + 资源收缩）、debug 9.0MB。均未做真机验证（构建机无 `/dev/kvm`）。
+- 包名仍为 `io.github.gohoski.notpipe`，与官方 notPipe 不可共存。

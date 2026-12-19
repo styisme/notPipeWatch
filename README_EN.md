@@ -1,0 +1,71 @@
+[简体中文](README.md) | **English**
+
+📖 **User guide**: currently Chinese only — [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md)
+
+# notPipeWatch
+
+> The watch edition of notPipe. The UI is re-implemented for small round screens (top bar with page name and clock, pill tabs, dark rounded cards, rotary-crown scrolling); the data layer is notPipe's YouTube / Invidious / Piped / Yt2009 stack.
+
+[![Version](https://img.shields.io/badge/version-0.6.1dev-512BD4)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
+[![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
+
+---
+
+## ⚠️ AI disclosure
+
+> **This project is AI-assisted.** The package migration, the whole watch UI layer (`WatchActivity`, `WatchClockView`, `WatchPrefs`, `WatchUi`, `WatchTabStrip`, `WatchList` and all layouts/resources) and this documentation were written with an LLM. Direction, device testing and release decisions are human.
+
+Details: [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
+
+---
+
+## 📦 Version and provenance
+
+Current version: **v0.6.1dev**. History: [CHANGELOG.md](CHANGELOG.md).
+
+| Part | Source | License |
+| --- | --- | --- |
+| Business layer (streaming, playback, cache, the logic behind all five screens) | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
+| JSON parser (`cc.nnproject.json`, inlined source) | Arman Jussupgaliyev | MIT (`LICENSE-NNJSON`) |
+| UI layer (base activity, clock, crown, theme, layouts, icons) | Written for this project | MIT |
+
+> **The UI paradigm is inspired by [BiliClient / 哔哩终端](https://github.com/huanli233/BiliClient)** (GPL-3.0): top-bar page name with a clock, tap-to-exit bar, round-screen insets, crown scrolling. **No BiliClient source code, layout or resource is included.** v0.6.0dev did reuse its code (hence GPL-3.0 at the time); v0.6.1dev rewrote and removed all of it. See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
+
+---
+
+## ✨ What you get
+
+- **Top bar**: back chevron, page name, and a self-drawn clock (`WatchClockView`); the whole bar is tappable to exit. Menu key and crown-press (KEYCODE 285) also exit.
+- **In-app DPI scaling** via `attachBaseContext` (five steps in settings), global padding by percentage, and a round-screen mode that insets the page and centres the clock.
+- **Three watch widgets**: `WatchUi` (dp, round detection, list insets), `WatchTabStrip` (pill tabs), `WatchList` (`ListView` + rotary crown, step from preferences).
+- **All of notPipe's streaming backends and playback stack kept intact** — Invidious, Piped, Yt2009, TypeType, `VideoActivity`, `VideoCache`, `VideoContentProvider`.
+
+---
+
+## 🛠️ Build
+
+```bash
+export JAVA_HOME=/path/to/jdk17
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew :app:assembleDebug
+```
+
+Gradle 8.10.2 + AGP 8.7.3 + JDK 17, compileSdk 33 / minSdk 14 / targetSdk 26. **Single external dependency**: `androidx.appcompat:appcompat:1.6.1` — no material, no Kotlin, no Gson.
+
+---
+
+## 🚧 Limitations
+
+1. **Not yet verified on a device.** No `/dev/kvm` on the build machine, so no emulator. Only resource linking, Java compilation, `aapt2 dump badging` and static id checks were done.
+2. **release is untested** (R8 on, ~1.1MB) while debug is ~3.3MB — use debug to triage if release misbehaves.
+3. **Third-party instances may be down**; switch instances in settings.
+4. **Same applicationId as upstream notPipe** — uninstall the official build first.
+5. **Settings reset between v0.6.0dev and v0.6.1dev**: the preference file was renamed from `bili_terminal` to `notpipe_watch`.
+
+---
+
+## 📄 License
+
+MIT.

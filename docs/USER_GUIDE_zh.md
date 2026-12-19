@@ -1,6 +1,6 @@
 # notPipeWatch 使用指南（简体中文）
 
-适用版本：**v0.8.0dev**。界面语言默认跟随系统，也可在设置里手动锁定（内置 zh-rCN / zh-rTW / en / es / ru 五套资源）。
+适用版本：**v0.9.0dev**。界面语言默认跟随系统，也可在设置里手动锁定（内置 zh-rCN / zh-rTW / en / es / ru 五套资源）。
 
 ---
 
@@ -8,12 +8,12 @@
 
 - 渠道：GitHub Release / HiWear 帖子附件。
 - 两个包：
-  - `notPipeWatch-v0.8.0dev-release.apk`（约 1.1MB，推荐日常用）
-  - `notPipeWatch-v0.8.0dev-debug.apk`（约 3.3MB，出问题时的排障包）
+  - `notPipeWatch-v0.9.0dev-release.apk`（约 1.1MB，推荐日常用）
+  - `notPipeWatch-v0.9.0dev-debug.apk`（约 3.3MB，出问题时的排障包）
 - **包名与官方 notPipe 相同**（`io.github.gohoski.notpipe`），两者不能并存，装前请先卸载官方版。
 - 最低 Android 4.0（API 14），targetSdk 26。
 
-安装方式（手表）：`adb install -r notPipeWatch-v0.8.0dev-release.apk`，或在手表端用文件管理器点开安装。
+安装方式（手表）：`adb install -r notPipeWatch-v0.9.0dev-release.apk`，或在手表端用文件管理器点开安装。
 
 ---
 
@@ -35,6 +35,7 @@
 - **点顶栏任意处** = 返回上一页（小屏比找箭头好按）。
 - **侧键 / 菜单键** 也可退出当前页（含表冠主键 285）。
 - **表冠** 上下拨动滚动列表；手指导轨同样可用。
+- **数字写法**：中文界面下播放量/订阅数按「万 / 亿」显示（`1.5万`、`1.2亿`），英文等语言仍是 K / M / B。
 - **播放页手势**：单击显隐控件、双击暂停、左右拖动跳转、长按 2×、表冠前后 5 秒。
 
 ---

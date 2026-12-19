@@ -93,7 +93,7 @@ public class ChannelActivity extends WatchActivity {
                 if (channel == null) return;
 
                 TextView text = new TextView(context);
-                text.setText(getString(R.string.subscribers, NumberFormat.getNumberInstance().format(channel.subscriberCount))
+                text.setText(getString(R.string.subscribers, Utils.formatNumber(context, channel.subscriberCount))
                         + "\n\n" + channel.description);
                 text.setPadding(15,15,15,15);
 

@@ -1,5 +1,6 @@
 package io.github.gohoski.notpipe;
 
+import io.github.gohoski.notpipe.util.NumberText;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -112,64 +113,15 @@ public class Utils {
      * @return The subscriber count as an integer
      */
     public static long parseTextCount(String subscriberCount) {
-        if (subscriberCount == null || subscriberCount.length() == 0) {
-            return 0;
-        }
-        String countStr = subscriberCount.trim();
-        int multiplier = 1;
-        if (countStr.endsWith("K")) {
-            multiplier = 1000;
-            countStr = countStr.substring(0, countStr.length() - 1);
-        } else if (countStr.endsWith("M")) {
-            multiplier = 1000000;
-            countStr = countStr.substring(0, countStr.length() - 1);
-        } else if (countStr.endsWith("B")) {
-            multiplier = 1000000000;
-            countStr = countStr.substring(0, countStr.length() - 1);
-        }
-        try {
-            return Math.round(Double.parseDouble(countStr) * multiplier);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        return NumberText.parse(subscriberCount, 0);
     }
 
+    /**
+     * 数字显示统一出入口，实际换算见 {@link NumberText}：
+     * 中文按「万 / 亿」，其它语言沿用 K / M / B。
+     */
     public static String formatNumber(Context context, long number) {
-        long absNumber = Math.abs(number);
-        if (absNumber < 1000) return String.valueOf(number);
-
-        long divisor;
-        int suffixResId;
-        if (absNumber >= 1000000000L) {
-            divisor = 1000000000L;
-            suffixResId = R.string.billions_suffix;
-        } else if (absNumber >= 1000000L) {
-            divisor = 1000000L;
-            suffixResId = R.string.millions_suffix;
-        } else {
-            divisor = 1000L;
-            suffixResId = R.string.thousands_suffix;
-        }
-
-        Resources res = context.getResources();
-        StringBuilder sb = new StringBuilder();
-        if (number < 0) sb.append('-');
-
-        long whole = absNumber / divisor;
-        sb.append(whole);
-
-        if (whole < 10) {
-            int frac = (int) (absNumber / (divisor / 100) % 100);
-            if (frac > 0) {
-                sb.append(res.getString(R.string.decimal_separator))
-                        .append(frac / 10);
-                if (frac % 10 != 0) {
-                    sb.append(frac % 10);
-                }
-            }
-        }
-
-        return sb.append(res.getString(suffixResId)).toString();
+        return NumberText.compact(context, number);
     }
 
     public static Date parseRelativeDate(String relativeDate) {

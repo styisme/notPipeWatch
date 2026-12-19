@@ -1633,7 +1633,7 @@ public class VideoActivity extends WatchActivity {
                 layout.setPadding(15, 15, 15, 15);
 
                 TextView viewsAndDate = new TextView(context);
-                viewsAndDate.setText(getString(R.string.views, NumberFormat.getNumberInstance().format(video.views))
+                viewsAndDate.setText(getString(R.string.views, Utils.formatNumber(context, video.views))
                         + "   " + DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(video.publishedAt));
                 viewsAndDate.setTypeface(null, Typeface.BOLD);
                 viewsAndDate.setPadding(0, 0, 0, 10);

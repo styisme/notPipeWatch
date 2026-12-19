@@ -6,7 +6,7 @@
 
 > The watch edition of notPipe. The UI is re-implemented for small round screens (top bar with page name and clock, pill tabs, dark rounded cards, rotary-crown scrolling); the data layer is notPipe's YouTube / Invidious / Piped / Yt2009 stack.
 
-[![Version](https://img.shields.io/badge/version-0.8.0dev-512BD4)]()
+[![Version](https://img.shields.io/badge/version-0.9.0dev-512BD4)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
@@ -23,7 +23,7 @@ Details: [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
 
 ## 📦 Version and provenance
 
-Current version: **v0.8.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v0.9.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
 
 | Part | Source | License |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ Current version: **v0.8.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
 ## ✨ What you get
 
 - **Top bar**: back chevron, page name, and a self-drawn clock (`WatchClockView`); the whole bar is tappable to exit. Menu key and crown-press (KEYCODE 285) also exit.
+- **Locale-aware counts**: Chinese renders 万 / 亿 (`14999 → 1.5万`); other locales keep K / M / B. Follows the in-app language switch immediately.
 - **Top-right menu**: the home page keeps no permanent tab bar; one button opens Home / Subscriptions / You / Search / Settings with the current page highlighted.
 - **Self-drawn player controls**: seek bar, play/pause, 0.5×–2× speed, fullscreen; tap to toggle, double-tap to pause, drag sideways to seek, long-press for 2×, crown ±5 s.
 - **Selectable UI language**: follow the system, or lock Simplified/Traditional Chinese, English, Spanish or Russian from the first row in Settings — the page rebuilds instantly. Automatic mode hands locale matching back to the system.

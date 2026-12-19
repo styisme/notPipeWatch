@@ -6,7 +6,7 @@
 
 > notPipe 的手表版。界面按"顶栏页码 + 药丸分页 + 深色圆角卡片 + 表冠滚动"这套手表范式重新实现，业务层沿用 notPipe 的 YouTube / Invidious / Piped / Yt2009 取流能力。
 
-[![Version](https://img.shields.io/badge/version-0.8.0dev-512BD4)]()
+[![Version](https://img.shields.io/badge/version-0.9.0dev-512BD4)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
@@ -44,6 +44,7 @@
 - **顶栏页码 + 表盘时钟**：左侧返回箭头与页码，右侧自绘小时钟（`WatchClockView`，半分钟刷新），五个页面统一 `<include>` 同一份 `view_top`。
 - **点顶栏返回**：整条顶栏可点，小屏上比找箭头好按；菜单键与表冠主键（KEYCODE 285）同样退出当前页。
 - **应用内 DPI 缩放**：`attachBaseContext` 里重建带 `densityDpi` 的 Context，绕过 Android 11+ 的系统限制，设置页给 默认 / 160 / 200 / 240 / 280 五档。
+- **数字按语言显示**：中文用「万 / 亿」（`14999 → 1.5万`），英文等仍用 K / M / B；手动切语言后立即跟着变。
 - **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮弹出 首页 / 订阅 / 我的 / 搜索 / 设置，当前页高亮。
 - **自绘播放器控件**：进度条、播放暂停、倍速 0.5×~2×、全屏；单击显隐、双击暂停、左右拖动 seek、长按 2×、表冠 ±5 秒。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。

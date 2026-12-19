@@ -1370,6 +1370,14 @@ public class VideoActivity extends WatchActivity {
         scrollView = (ScrollView) findViewById(R.id.scroll_view);
         tabsScrollView = findViewById(R.id.tabs_scroll_view);
 
+        // 视频页的纵向滚动也接表冠：手感与列表一致（库的 bindRotaryEncoder，120px/格 + 轻震）
+        if (scrollView != null) {
+            try {
+                org.uikit.WearHardwareUtils.bindRotaryEncoder(scrollView);
+            } catch (Throwable ignored) {
+            }
+        }
+
         // 播放区只当封面用：内联的 VideoView 和大号播放键全部收起，
         // 真正的播放交给独立的全屏 PlayerActivity。
         showCoverUI();

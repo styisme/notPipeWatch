@@ -27,6 +27,12 @@
 - 交互（单击显隐、双击暂停、拖动 seek、长按 2×、表冠 ±5 秒、倍速档位）参考哔哩终端在手表上的观感自行设计；`PlayerActivity` / `PlayerControls` / `PlayerIcons` / `PlaybackSpeed` 全部为本项目自行编写，没有一行来自 BiliClient，也没有复制其布局或图片资源（图标用 `Path` 现画，无 drawable 文件）。
 - 单独成库的理由写在新仓库的 [ATTRIBUTION](https://github.com/styisme/notPipePlayer/blob/main/docs/ATTRIBUTION.md)：GPL 跟着代码走，"换个仓库"并不能洗掉许可，所以这里只能是重写而不是搬运。
 
+## 二·六、手表 UI 库（`org.uikit`）
+
+- 圆屏判定、整页留白与滚轮滚动来自作者自己的库 [styisme/wear-uikit](https://github.com/styisme/wear-uikit)（MIT），以 JitPack 依赖 `com.github.styisme:wear-uikit:v1.7.1` 引入，**不复制源码进本仓库**。
+- 用到的是：`WearHardwareUtils.isRoundScreen`（圆屏判定）、`UikitUi.applyRoundPadding`（圆屏/方屏/下巴留白）、`WearHardwareUtils.bindRotaryEncoder`（ScrollView 的表冠滚动 + 轻震）、`WearHardwareUtils.vibrate`（列表的表冠轻震）、`UikitConfig`（屏幕形态与下巴开关）。
+- 列表的滚轮变形（`ui/watch/WatchWheel`）是按库 `UikitUi.applyWheelEffect` 的同一组常量落地的——库那一份只吃 `ScrollView + LinearLayout`，本工程分页是 `ListView`，因此按同一曲线自行实现，不是拷贝。
+
 ## 三、致谢（设计灵感，非代码来源）
 
 - **[哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**：本项目的"顶栏页码 + 表盘时钟 + 点顶栏返回 + 圆屏内缩 + 表冠滚动 + 纯黑卡片列表"这套交互形态，是照着它在手表上的实际观感做的。我们保留了这种形态的设计思路，但**没有使用它的任何源代码、布局或资源文件**。

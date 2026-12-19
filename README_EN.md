@@ -6,7 +6,7 @@
 
 > The watch edition of notPipe. The UI is re-implemented for small round screens (top bar with page name and clock, pill tabs, dark rounded cards, rotary-crown scrolling); the data layer is notPipe's YouTube / Invidious / Piped / Yt2009 stack.
 
-[![Version](https://img.shields.io/badge/version-0.10.0dev-512BD4)]()
+[![Version](https://img.shields.io/badge/version-0.10.1dev-512BD4)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
@@ -23,13 +23,14 @@ Details: [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
 
 ## 📦 Version and provenance
 
-Current version: **v0.10.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v0.10.1dev**. History: [CHANGELOG.md](CHANGELOG.md).
 
 | Part | Source | License |
 | --- | --- | --- |
 | Business layer (streaming, playback, cache, the logic behind all five screens) | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
 | JSON parser (`cc.nnproject.json`, inlined source) | Arman Jussupgaliyev | MIT (`LICENSE-NNJSON`) |
 | UI layer (base activity, clock, crown, theme, layouts, icons) | Written for this project | MIT |
+| Round-screen detection/insets and wheel scrolling | [styisme/wear-uikit](https://github.com/styisme/wear-uikit) (`com.github.styisme:wear-uikit:v1.7.1`) | MIT |
 
 > **The UI paradigm is inspired by [BiliClient / 哔哩终端](https://github.com/huanli233/BiliClient)** (GPL-3.0): top-bar page name with a clock, tap-to-exit bar, round-screen insets, crown scrolling. **No BiliClient source code, layout or resource is included.** v0.6.0dev did reuse its code (hence GPL-3.0 at the time); v0.6.1dev rewrote and removed all of it. See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
 
@@ -42,7 +43,9 @@ Current version: **v0.10.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
 - **Top-right menu**: the home page keeps no permanent tab bar; one button opens Home / Subscriptions / You / Search / Settings with the current page highlighted.
 - **Playback area is just a cover**: the video page no longer plays inline — it shows the thumbnail only, and a tap opens the full-screen player. The exit position is handed back so the next tap resumes.
 - **Selectable UI language**: follow the system, or lock Simplified/Traditional Chinese, English, Spanish or Russian from the first row in Settings — the page rebuilds instantly. Automatic mode hands locale matching back to the system.
-- **In-app DPI scaling** via `attachBaseContext` (five steps in settings), global padding by percentage, and a round-screen mode that insets the page and centres the clock.
+- **In-app DPI scaling** via `attachBaseContext` (five steps in settings).
+- **Round-screen handling comes from wear-uikit**: detection via `WearHardwareUtils.isRoundScreen` (manual override → `WindowInsets.isRound` → aspect ratio), insets via `UikitUi.applyRoundPadding` (24dp sides when round, 12dp when square, +32dp chin when enabled).
+- **Wheel scrolling**: list items scale to 0.75 and fade to 0.3 away from the vertical centre (same constants as `UikitUi.applyWheelEffect`), with a light haptic per crown notch (`HAPTIC_LIGHT`, throttled to 50 ms); the video page uses `bindRotaryEncoder` directly.
 - **Three watch widgets**: `WatchUi` (dp, round detection, list insets), `WatchTabStrip` (pill tabs), `WatchList` (`ListView` + rotary crown, step from preferences).
 - **All of notPipe's streaming backends and playback stack kept intact** — Invidious, Piped, Yt2009, TypeType, `VideoActivity`, `VideoCache`, `VideoContentProvider`.
 

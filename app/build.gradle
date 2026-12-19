@@ -11,8 +11,8 @@ android {
         // 底座是哔哩终端（minSdk 14），业务层来自 notPipe
         minSdk 14
         targetSdk 26
-        versionCode 13
-        versionName "0.10.0dev"
+        versionCode 14
+        versionName "0.10.1dev"
     }
 
     buildTypes {
@@ -44,4 +44,6 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation project(':player')
+    // 圆屏优化与滚轮滚动的来源：com.github.styisme:wear-uikit
+    implementation 'com.github.styisme:wear-uikit:v1.7.1'
 }

@@ -334,6 +334,10 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
             roundChk.setChecked(WatchPrefs.isRoundScreen());
             roundChk.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 WatchPrefs.setBool(WatchPrefs.KEY_ROUND, isChecked);
+                // 同步给手表 UI 库：圆屏留白与下巴留白都按库的规则走
+                org.uikit.UikitConfig.setScreenShape(context,
+                        isChecked ? org.uikit.UikitConfig.SHAPE_ROUND : org.uikit.UikitConfig.SHAPE_AUTO);
+                org.uikit.UikitConfig.setChinPaddingEnabled(context, isChecked);
                 Toast.makeText(context, R.string.watch_ui_restart, Toast.LENGTH_SHORT).show();
             });
         }

@@ -4,6 +4,24 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式**独立实现**（未包含其 GPL 代码），业务来自 notPipe（WTFPL）的取流与播放，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.10.1dev] - 2026-12-19
+
+### Changed
+- **圆屏优化改为接手表 UI 库**（[styisme/wear-uikit](https://github.com/styisme/wear-uikit)，`com.github.styisme:wear-uikit:v1.7.1`，MIT）：
+  - 圆屏判定走 `WearHardwareUtils.isRoundScreen`：应用内开关 → 库的手动设定（`UikitConfig.SHAPE_ROUND/SQUARE`）→ 系统 `WindowInsets.isRound`（API 28+）→ 宽高比兜底。比原来只看 `screenWidthDp/screenHeightDp` 稳，方屏 1:1 也不再误判。
+  - 整页留白走 `UikitUi.applyRoundPadding`：圆屏左右各 24dp、方屏 12dp，开启下巴留白再给底部 32dp；原来那套"圆屏底部 +3% 屏高"的硬编码已删除。
+  - 设置里的「圆屏适配」开关同时写应用偏好与 `UikitConfig`（`setScreenShape` / `setChinPaddingEnabled`），改完重进页面生效。
+  - 列表横向留白归零：整页内缩已由库统一给，避免 24dp + 12dp 叠成 36dp。
+
+### Added
+- **滚轮滚动效果**（`ui/watch/WatchWheel`）：列表滚到中线处 1.0 缩放 / 不透明，滚出半屏衰减到 0.75 / 0.3，常量与库的 `UikitUi.applyWheelEffect` 一致；方屏与 `isLowPerf` 时自动关掉变形。
+- 表冠每格一次轻震（`WearHardwareUtils.HAPTIC_LIGHT`，50ms 节流），与库的 `bindRotaryEncoder` 手感对齐。
+- 视频页纵向滚动接库的 `WearHardwareUtils.bindRotaryEncoder`（120px/格 + 轻震），表冠在详情页也能滚动。
+
+### Notes
+- 新增依赖 `android.permission.VIBRATE`（由库的清单合入），用于表冠触感。
+- 版本 `0.10.0dev` → `0.10.1dev`，`versionCode 13` → `14`。
+
 ## [0.10.0dev] - 2026-12-19
 
 ### Fixed

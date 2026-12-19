@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // 手表 UI 库（org.uikit）走 JitPack
+        maven { url 'https://jitpack.io' }
     }
 }
 rootProject.name = "notPipeWatch"

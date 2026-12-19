@@ -38,6 +38,12 @@ public abstract class WatchActivity extends AppCompatActivity {
     /** 当前内容区高度（扣掉上下留白后），单位 px。 */
     protected int contentHeight;
 
+    /** UI 库给的基准留白（圆屏 24dp / 方屏 12dp，含下巴），只取一次，避免反复叠加。 */
+    private boolean libPaddingMeasured;
+    private int libPadLeft;
+    private int libPadRight;
+    private int libPadBottom;
+
     /** 顶栏在布局里的 id，子类可在 onCreate 里改。 */
     protected int topBarId = R.id.top;
     /** 页码 TextView 的 id。 */
@@ -106,24 +112,35 @@ public abstract class WatchActivity extends AppCompatActivity {
 
     private void measureContentArea() {
         Point screen = screenSize();
+        android.view.View root = getWindow().getDecorView().getRootView();
+
+        // 圆屏优化交给手表 UI 库：圆屏左右 24dp / 方屏 12dp，开了下巴留白再给底部 32dp
+        try {
+            org.uikit.UikitUi.applyRoundPadding(this, root);
+        } catch (Throwable ignored) {
+        }
+        // 记下库给的基准，后面叠加用户百分比时不会越叠越宽
+        if (!libPaddingMeasured) {
+            libPadLeft = root.getPaddingLeft();
+            libPadRight = root.getPaddingRight();
+            libPadBottom = root.getPaddingBottom();
+            libPaddingMeasured = true;
+        }
+
         int pctX = WatchPrefs.getInt(WatchPrefs.KEY_PADDING_X, 0);
         int pctY = WatchPrefs.getInt(WatchPrefs.KEY_PADDING_Y, 0);
+        int extraX = screen.x * Math.max(0, pctX) / 100;
+        int extraY = screen.y * Math.max(0, pctY) / 100;
 
-        int padX = screen.x * Math.max(0, pctX) / 100;
-        int padTop = screen.y * Math.max(0, pctY) / 100;
-        int padBottom = padTop;
-        if (WatchPrefs.isRoundScreen()) {
-            // 圆屏下巴方向多留一点，抵消弧边
-            padBottom += (int) (screen.y * 0.03f);
-        }
+        int padLeft = libPadLeft + extraX;
+        int padRight = libPadRight + extraX;
+        int padTop = extraY;
+        int padBottom = libPadBottom + extraY;
 
-        contentWidth = screen.x - padX * 2;
+        contentWidth = screen.x - padLeft - padRight;
         contentHeight = screen.y - padTop - padBottom;
 
-        if (padX > 0 || padTop > 0 || padBottom > 0) {
-            getWindow().getDecorView().getRootView()
-                    .setPadding(padX, padTop, padX, padBottom);
-        }
+        root.setPadding(padLeft, padTop, padRight, padBottom);
     }
 
     private Point screenSize() {

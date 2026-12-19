@@ -11,13 +11,19 @@ import android.widget.ListView;
 import io.github.gohoski.notpipe.R;
 import io.github.gohoski.notpipe.watch.WatchPrefs;
 
+import org.uikit.UikitConfig;
+import org.uikit.WearHardwareUtils;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 /**
  * 哔哩终端那套视觉规则的最小实现：6dp 页边距、6dp 圆角卡片、圆屏多留一点边。
- * 这里不引第三方 UI 库，颜色/尺寸全部取自 values 里的哔哩终端配色。
+ *
+ * <p>圆屏判定与圆屏留白交给手表 UI 库（{@code org.uikit}）：
+ * 手动设定 → {@code WindowInsets.isRound}（API 28+）→ 宽高比兜底，
+ * 比原来只看宽高比可靠，也能识别"方屏设备但用户想按圆屏排"的情况。
  */
 public final class WatchUi {
 
@@ -29,10 +35,14 @@ public final class WatchUi {
     }
 
     /**
-     * 是否圆屏：先看设置里的强制开关，再按宽高比判断（0.95~1.05 视为圆屏）。
+     * 是否圆屏：应用内开关优先，其次问 UI 库（手动设定 → 系统 isRound → 宽高比兜底）。
      */
     public static boolean isRound(Context ctx) {
         if (WatchPrefs.isRoundScreen()) return true;
+        if (ctx == null) return false;
+        int shape = UikitConfig.getScreenShape(ctx);
+        if (shape == UikitConfig.SHAPE_ROUND) return true;
+        if (shape == UikitConfig.SHAPE_SQUARE) return false;
         Configuration c = ctx.getResources().getConfiguration();
         if (c.screenWidthDp <= 0 || c.screenHeightDp <= 0) return false;
         float ratio = (float) c.screenWidthDp / (float) c.screenHeightDp;
@@ -40,11 +50,20 @@ public final class WatchUi {
     }
 
     public static boolean isRound(View view) {
-        return view != null && isRound(view.getContext());
+        if (view == null) return false;
+        if (WatchPrefs.isRoundScreen()) return true;
+        // 库内部会先看 UikitConfig 的设定，再用 WindowInsets.isRound 准确判断圆屏
+        return WearHardwareUtils.isRoundScreen(view);
     }
 
+    /**
+     * 列表左右留白。
+     *
+     * <p>圆屏/方屏的横向内缩已经由 UI 库的 {@code UikitUi.applyRoundPadding} 按整页加在根视图上
+     * （圆屏 24dp / 方屏 12dp），列表这里不再重复留白，否则会叠成 36dp，小屏上字都要挤出屏幕。
+     */
     public static int listPaddingHorizontal(Context ctx) {
-        return dp(ctx, isRound(ctx) ? 12f : 6f);
+        return 0;
     }
 
     /**

@@ -6,7 +6,7 @@
 
 > notPipe 的手表版。界面按"顶栏页码 + 药丸分页 + 深色圆角卡片 + 表冠滚动"这套手表范式重新实现，业务层沿用 notPipe 的 YouTube / Invidious / Piped / Yt2009 取流能力。
 
-[![Version](https://img.shields.io/badge/version-0.10.0dev-512BD4)]()
+[![Version](https://img.shields.io/badge/version-0.10.1dev-512BD4)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
@@ -33,6 +33,7 @@
 | 业务层（取流、播放、缓存、五个页面的业务逻辑） | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
 | JSON 解析（`cc.nnproject.json`，源码内联） | Arman Jussupgaliyev | MIT（见 `LICENSE-NNJSON`） |
 | 界面层（基类、时钟、表冠、主题、布局、图标） | 本工程自行实现 | MIT |
+| 圆屏判定、圆屏留白与滚轮滚动 | [styisme/wear-uikit](https://github.com/styisme/wear-uikit)（`com.github.styisme:wear-uikit:v1.7.1`） | MIT |
 
 > **界面层的设计灵感来自 [哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**（GPL-3.0）：顶栏页码 + 表盘时钟、点顶栏返回、圆屏内缩、表冠滚动这些交互形态是照它在手表上的观感做的；但**没有使用它的任何源代码、布局或资源文件**。v0.6.0dev 曾直接复用其代码（因此当时只能按 GPL-3.0 发布），v0.6.1dev 已把这部分全部重写删除。来源与边界详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
 
@@ -48,7 +49,9 @@
 - **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮弹出 首页 / 订阅 / 我的 / 搜索 / 设置，当前页高亮。
 - **播放区只当封面用**：视频页不再内联播放，播放区只显示封面，**点一下直接进全屏播放页**；退出时带回进度，下次接着放。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。
-- **全局留白 + 圆屏模式**：按百分比给根视图加内边距；圆屏开启后页码两侧各让出 11% 屏宽、时钟居中，纵向再给下巴多留 3%。
+- **圆屏优化交给 UI 库**：圆屏判定走 `wear-uikit` 的 `WearHardwareUtils.isRoundScreen`（手动设定 → `WindowInsets.isRound` → 宽高比兜底），留白走 `UikitUi.applyRoundPadding`（圆屏左右 24dp / 方屏 12dp，下巴留白再 +32dp）；设置里的圆屏开关会同步成库的 `SHAPE_ROUND` 与下巴留白。
+- **滚轮效果**：列表滚动时离中线越远越小越淡（1.0→0.75、1.0→0.3，与库 `UikitUi.applyWheelEffect` 同一组常量）；表冠每格一次轻震（`WearHardwareUtils.HAPTIC_LIGHT`，50ms 节流）；视频页的纵向滚动直接挂库的 `bindRotaryEncoder`。
+- **页面百分比留白**：在库给的基准之上再叠加，默认 0 即纯用库的数值。
 
 ### 🎨 三个自写的手表件
 - **`WatchUi`**：dp 换算、圆屏判定（偏好开关 + 宽高比 0.95~1.05）、列表内边距（圆屏 12dp / 方屏 6dp）、卡片背景与配色取用。

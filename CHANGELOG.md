@@ -4,6 +4,20 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.12.0dev] - 2026-12-20
+
+### Fixed
+- **点播放报"无法播放该视频"**：ijk 这条路解不开时以前直接报错退出，现在会自动切到系统解码（`MediaPlayer`）接着放，不再一点就死。
+  - ijk 现在会带 `User-Agent`（缺 UA 时多数 CDN 直接 403），`Referer` 只在目标是 B 站域名时才加（以前对所有地址都塞 `bilibili.com` 的 Referer）。
+  - `analyzeduration` 从 100 提到 300，弱网/长描述流的探测更稳。
+  - 连 `setDataSource` 都失败时也直接走系统解码，不让用户干等。
+  - 两条内核共用同一套控制层（进度、倍速、循环、表冠、手势都不变），倍速在系统解码下走 API 23+ 的 `PlaybackParams`，低版本提示不支持。
+- 报错信息带上 `what/extra` 与出错阶段（例如 `ijk 1/-10000`、`sys setDataSource`），并统一打到 logcat 的 `WatchPlayer` 标签，方便定位。
+
+### Notes
+- 版本 `0.11.1dev` → `0.12.0dev`，`versionCode 16` → `17`。
+- 仍未做真机验证；若两条内核都失败，屏幕上会显示具体代码，请按 `WatchPlayer` 标签抓 logcat。
+
 ## [0.11.1dev] - 2026-12-20
 
 ### Changed

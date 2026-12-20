@@ -12,4 +12,6 @@
     <string name="wp_loop_on">Повтор: вкл</string>
     <string name="wp_loop_off">Повтор: выкл</string>
     <string name="wp_volume">Громкость %1$d%%</string>
+    <string name="wp_sys_decoder">Системный декодер</string>
+    <string name="wp_speed_unsupported">Скорость не поддерживается</string>
 </resources>

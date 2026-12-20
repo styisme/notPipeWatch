@@ -7,11 +7,14 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.SurfaceTexture;
 import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -50,19 +53,17 @@ import tv.danmaku.ijk.media.player.IjkMediaPlayer;
  * （GPL-3.0）。原文件 3105 行，含弹幕、字幕、画质、分P、互动视频、直播、听视频、电池等
  * B 站业务；本仓库只保留"把一路视频放出来"所需的部分，并按手表屏幕裁剪了控制层。
  *
- * <p>调用方只需要给地址：
- * <pre>
- * Intent intent = new Intent(context, PlayerActivity.class);
- * intent.putExtra(PlayerActivity.EXTRA_URL, playableUrl);
- * intent.putExtra(PlayerActivity.EXTRA_POSITION, positionMs);
- * startActivityForResult(intent, REQUEST);
- * </pre>
+ * <p><b>与上游的差异</b>：上游只跑 ijk 一条路，这里多了一条<b>系统解码兜底</b>——
+ * ijk 解不开（缺 TLS、403、容器不支持等）时自动切到 framework 的 {@link MediaPlayer}，
+ * 保证视频能放出来，而不是直接报"无法播放"。
  */
 public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPreparedListener {
 
+    private static final String TAG = "WatchPlayer";
+
     /** 要播放的地址。 */
     public static final String EXTRA_URL = "io.github.gohoski.watchplayer.URL";
-    /** 调用方自己的视频标识，可选，本页不解析，只用它做日志/扩展。 */
+    /** 调用方自己的视频标识，可选，本页不解析，只用它做日志。 */
     public static final String EXTRA_ID = "io.github.gohoski.watchplayer.ID";
     /** 标题，可选。 */
     public static final String EXTRA_TITLE = "io.github.gohoski.watchplayer.TITLE";
@@ -75,11 +76,19 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private static final int CROWN_STEP_MS = 5000;
     /** 控制条 4 秒后自动隐藏（与 BiliClient 的 hidecon 一致）。 */
     private static final long HIDE_DELAY_MS = 4000L;
+    /**
+     * ijk 不带 UA 时，googlevideo / 多数 CDN 会直接 403；BiliClient 也传这条。
+     * 用一个桌面 Chrome UA，兼容面最广。
+     */
+    private static final String HTTP_UA =
+            "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    + "Chrome/120.0.0.0 Mobile Safari/537.36";
 
     private static boolean sLibsLoaded = false;
     private boolean destroyed = false;
 
     private IjkMediaPlayer ijkPlayer;
+    private MediaPlayer sysPlayer;
 
     private SurfaceView surfaceView;
     private TextureView textureView;
@@ -102,6 +111,15 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private boolean isPlaying, isPrepared, isSeeking, loop_enabled = false;
     private boolean gesture_moved, gesture_scaled, gesture_click_disabled;
     private boolean onLongClick = false;
+
+    /** 已切到系统解码。 */
+    private boolean usingSystem = false;
+    /** 已经尝试过一次兜底，避免 ijk 与系统解码来回切。 */
+    private boolean triedFallback = false;
+    /** 进度条 / 倍速面板是否已经绑过监听（两条内核共用同一套 UI）。 */
+    private boolean uiBound = false;
+    /** 兜底后要跳到的位置。 */
+    private int pendingSeek = 0;
 
     private int video_all, video_now, video_now_last;
     private int screen_width, screen_height, video_width, video_height;
@@ -137,6 +155,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             return;
         }
         text_title.setText(title == null ? "" : title);
+        Log.i(TAG, "open url=" + mask(video_url));
 
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
@@ -145,7 +164,6 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         setVideoGestures();
         hideSystemUi();
 
-        // ijk 的 .so 只需加载一次（BiliClient 也是这么写的）
         if (!sLibsLoaded) {
             IjkMediaPlayer.loadLibrariesOnce(null);
             sLibsLoaded = true;
@@ -182,7 +200,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     @Override
     protected void onPause() {
         super.onPause();
-        if (ijkPlayer != null && isPrepared && isPlaying) playerPause();
+        if (isPrepared && isPlaying) playerPause();
     }
 
     @Override
@@ -190,20 +208,32 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         super.onDestroy();
         destroyed = true;
         cancelAllTimers();
-        if (ijkPlayer != null) {
-            try {
-                ijkPlayer.stop();
-                ijkPlayer.release();
-            } catch (Exception ignored) {
-            }
-            ijkPlayer = null;
-        }
+        releasePlayers();
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         hideSystemUi();
+    }
+
+    private void releasePlayers() {
+        if (ijkPlayer != null) {
+            try {
+                ijkPlayer.stop();
+                ijkPlayer.release();
+            } catch (Throwable ignored) {
+            }
+            ijkPlayer = null;
+        }
+        if (sysPlayer != null) {
+            try {
+                sysPlayer.reset();
+                sysPlayer.release();
+            } catch (Throwable ignored) {
+            }
+            sysPlayer = null;
+        }
     }
 
     // ------------------------------------------------------------------ 播放内核（改编自 BiliClient）
@@ -216,7 +246,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         root_layout.setBackgroundColor(0xFF000000);
 
-        // ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删）
+        // ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删），
+        // 另外补了 UA：缺 UA 时多数 CDN 直接 403，这也是"点了就报无法播放"的常见原因。
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "user_agent", HTTP_UA);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_loop_filter", 48);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "opensles", 0);
@@ -224,7 +256,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-handle-resolution-change", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", 4);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", 1);
-        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "analyzeduration", 100);
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "analyzeduration", 300);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "soundtouch", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "dns_cache_clear", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "fflags", "flush_packets");
@@ -242,7 +274,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                 @Override
                 public void onSurfaceTextureAvailable(SurfaceTexture surfaceTexture, int i, int i1) {
                     mSurfaceTexture = surfaceTexture;
-                    if (!destroyed && ijkPlayer != null) {
+                    if (!destroyed && ijkPlayer != null && !usingSystem) {
                         ijkPlayer.setSurface(new Surface(surfaceTexture));
                         if (!isPrepared) MPPrepare(video_url);
                         else ijkPlayer.seekTo(seekbar_progress.getProgress());
@@ -275,10 +307,14 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             holder.addCallback(new SurfaceHolder.Callback() {
                 @Override
                 public void surfaceCreated(SurfaceHolder surfaceHolder) {
-                    if (destroyed || ijkPlayer == null) return;
-                    ijkPlayer.setDisplay(surfaceHolder);
-                    if (!isPrepared) MPPrepare(video_url);
-                    else ijkPlayer.seekTo(seekbar_progress.getProgress());
+                    if (destroyed || usingSystem) return;
+                    SurfaceView sv = surfaceView;
+                    if (sv == null || sv != surfaceView) return;
+                    if (ijkPlayer != null) {
+                        ijkPlayer.setDisplay(surfaceHolder);
+                        if (!isPrepared) MPPrepare(video_url);
+                        else ijkPlayer.seekTo(seekbar_progress.getProgress());
+                    }
                 }
 
                 @Override
@@ -287,7 +323,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
                 @Override
                 public void surfaceDestroyed(SurfaceHolder surfaceHolder) {
-                    if (isPrepared && !destroyed && ijkPlayer != null) ijkPlayer.setDisplay(null);
+                    if (ijkPlayer != null && isPrepared && !destroyed && !usingSystem) {
+                        ijkPlayer.setDisplay(null);
+                    }
                 }
             });
             if (holder.getSurface() != null && holder.getSurface().isValid()) {
@@ -297,37 +335,43 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
     }
 
+    /** 只有目标域名是 B 站时才带 Referer，别的站点带上反而可能 403。 */
+    private Map<String, String> httpHeaders() {
+        Map<String, String> headers = new HashMap<String, String>();
+        String host = "";
+        try {
+            host = Uri.parse(video_url).getHost();
+        } catch (Throwable ignored) {
+        }
+        if (host != null && host.contains("bili")) {
+            headers.put("Referer", "https://www.bilibili.com/");
+        }
+        headers.put("User-Agent", HTTP_UA);
+        return headers;
+    }
+
     private void MPPrepare(final String nowurl) {
-        if (ijkPlayer == null || destroyed) return;
+        if (ijkPlayer == null || destroyed || usingSystem) return;
         ijkPlayer.setOnPreparedListener(this);
         runOnUiThread(() -> loading_text0.setText(getString(R.string.wp_loading_video)));
 
         try {
             if (nowurl.contains("http")) {
-                // BiliClient 会带 Referer 与 Cookie；这里只保留 Referer，B 站直链需要它
-                Map<String, String> headers = new HashMap<String, String>();
-                headers.put("Referer", "https://www.bilibili.com/");
-                ijkPlayer.setDataSource(nowurl, headers);
+                ijkPlayer.setDataSource(nowurl, httpHeaders());
             } else {
                 ijkPlayer.setDataSource(nowurl);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "setDataSource failed: " + e);
+            // 连数据源都设不进去，直接走系统解码，别让用户干等
+            fallbackToSystem("setDataSource: " + e.getClass().getSimpleName());
+            return;
         }
 
-        ijkPlayer.setOnCompletionListener(iMediaPlayer -> {
-            if (loop_enabled) {
-                ijkPlayer.seekTo(0);
-                ijkPlayer.start();
-                return;
-            }
-            isPlaying = false;
-            finishWithPosition(ijkPlayer.getDuration());
-        });
-
+        ijkPlayer.setOnCompletionListener(iMediaPlayer -> onPlaybackCompleted());
         ijkPlayer.setOnErrorListener((iMediaPlayer, what, extra) -> {
-            Toast.makeText(PlayerActivity.this, R.string.wp_error, Toast.LENGTH_LONG).show();
-            finishWithPosition(0);
+            Log.e(TAG, "ijk error what=" + what + " extra=" + extra);
+            onPlaybackError(what, extra);
             return true;
         });
 
@@ -354,17 +398,293 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     @SuppressLint("SetTextI18n")
     @Override
     public void onPrepared(IMediaPlayer mediaPlayer) {
-        if (destroyed) {
+        if (destroyed || usingSystem) {
             if (ijkPlayer != null) ijkPlayer.release();
             return;
         }
-
         isPrepared = true;
         video_all = (int) ijkPlayer.getDuration();
-
         changeVideoSize();
+        bindUI();
+        if (startPosition > 5000) {
+            ijkPlayer.seekTo(startPosition);
+            Toast.makeText(this, R.string.wp_resume_from_last, Toast.LENGTH_SHORT).show();
+        }
+        startPosition = 0;
+        loading_info.setVisibility(View.GONE);
+        isPlaying = true;
+        button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PAUSE, 0xFFFFFFFF));
+        progressChange();
+        ijkPlayer.start();
+    }
 
-        seekbar_progress.setMax(video_all);
+    // ------------------------------------------------------------------ 系统解码兜底
+
+    /**
+     * ijk 解不开时切到 framework 的 MediaPlayer。
+     *
+     * <p>触发场景：ijk 这套原生库没编 TLS、服务端 403、或者容器/编码不被 ffmpeg 支持。
+     * 系统解码能放的格式反而更多（HLS、mp4），所以兜底之后通常就正常了。
+     */
+    private void fallbackToSystem(String reason) {
+        if (usingSystem || destroyed || triedFallback) {
+            showFatalError(reason);
+            return;
+        }
+        triedFallback = true;
+        usingSystem = true;
+        Log.w(TAG, "fallback to system MediaPlayer, reason=" + reason);
+
+        cancelAllTimers();
+        video_now = Math.max(video_now, startPosition > 5000 ? startPosition : 0);
+        pendingSeek = video_now;
+
+        if (ijkPlayer != null) {
+            try {
+                ijkPlayer.stop();
+            } catch (Throwable ignored) {
+            }
+            try {
+                ijkPlayer.release();
+            } catch (Throwable ignored) {
+            }
+            ijkPlayer = null;
+        }
+        if (textureView != null) {
+            layout_video.removeView(textureView);
+            textureView = null;
+            mSurfaceTexture = null;
+        }
+        if (surfaceView != null) {
+            layout_video.removeView(surfaceView);
+            surfaceView = null;
+        }
+
+        isPrepared = false;
+        isPlaying = false;
+
+        SurfaceView sv = new SurfaceView(this);
+        surfaceView = sv;
+        layout_video.addView(sv, new RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        sv.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override
+            public void surfaceCreated(SurfaceHolder holder) {
+                attachSysPlayer(holder);
+            }
+
+            @Override
+            public void surfaceChanged(SurfaceHolder holder, int i, int i1, int i2) {
+                attachSysPlayer(holder);
+            }
+
+            @Override
+            public void surfaceDestroyed(SurfaceHolder holder) {
+                if (sysPlayer != null) {
+                    try {
+                        sysPlayer.setDisplay(null);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        });
+        if (sv.getHolder().getSurface() != null && sv.getHolder().getSurface().isValid()) {
+            attachSysPlayer(sv.getHolder());
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void attachSysPlayer(SurfaceHolder holder) {
+        if (destroyed || sysPlayer != null) {
+            if (sysPlayer != null && holder != null) {
+                try {
+                    sysPlayer.setDisplay(holder);
+                } catch (Throwable ignored) {
+                }
+            }
+            return;
+        }
+        runOnUiThread(() -> {
+            loading_info.setVisibility(View.VISIBLE);
+            loading_text0.setText(getString(R.string.wp_loading_video));
+            loading_text1.setText(getString(R.string.wp_sys_decoder));
+        });
+
+        MediaPlayer mp = new MediaPlayer();
+        sysPlayer = mp;
+        mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
+        if (holder != null) mp.setDisplay(holder);
+
+        try {
+            if (video_url.startsWith("http")) {
+                mp.setDataSource(this, Uri.parse(video_url), httpHeaders());
+            } else if (video_url.startsWith("content://")) {
+                mp.setDataSource(this, Uri.parse(video_url));
+            } else {
+                mp.setDataSource(video_url);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "sys setDataSource failed: " + t);
+            showFatalError("sys setDataSource");
+            return;
+        }
+
+        mp.setOnPreparedListener(player -> {
+            if (destroyed) return;
+            isPrepared = true;
+            video_all = player.getDuration() > 0 ? player.getDuration() : 0;
+            changeVideoSize();
+            bindUI();
+            if (pendingSeek > 3000) {
+                player.seekTo(pendingSeek);
+            }
+            player.start();
+            isPlaying = true;
+            loading_info.setVisibility(View.GONE);
+            button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PAUSE, 0xFFFFFFFF));
+            progressChange();
+        });
+
+        mp.setOnCompletionListener(player -> onPlaybackCompleted());
+
+        mp.setOnErrorListener((player, what, extra) -> {
+            Log.e(TAG, "sys error what=" + what + " extra=" + extra);
+            showFatalError("sys " + what + "/" + extra);
+            return true;
+        });
+
+        mp.setOnVideoSizeChangedListener((player, w, h) -> changeVideoSize());
+
+        mp.setOnBufferingUpdateListener((player, percent) -> {
+            if (video_all > 0) seekbar_progress.setSecondaryProgress(percent * video_all / 100);
+        });
+
+        mp.prepareAsync();
+    }
+
+    private void onPlaybackError(int what, int extra) {
+        if (!triedFallback) {
+            fallbackToSystem("ijk " + what + "/" + extra);
+        } else {
+            showFatalError("ijk " + what + "/" + extra);
+        }
+    }
+
+    private void showFatalError(String reason) {
+        Log.e(TAG, "give up: " + reason);
+        String code = reason == null ? "" : reason;
+        runOnUiThread(() -> Toast.makeText(PlayerActivity.this,
+                getString(R.string.wp_error) + " (" + code + ")", Toast.LENGTH_LONG).show());
+        finishWithPosition(0);
+    }
+
+    private void onPlaybackCompleted() {
+        if (destroyed) return;
+        if (loop_enabled) {
+            seekToPosition(0);
+            playerResume();
+            return;
+        }
+        isPlaying = false;
+        finishWithPosition(durationMs() > 0 ? durationMs() : video_all);
+    }
+
+    // ------------------------------------------------------------------ 两条内核的统一入口
+
+    private int positionMs() {
+        if (usingSystem) {
+            if (sysPlayer == null) return video_now;
+            try {
+                return sysPlayer.getCurrentPosition();
+            } catch (Throwable t) {
+                return video_now;
+            }
+        }
+        return ijkPlayer == null ? video_now : (int) ijkPlayer.getCurrentPosition();
+    }
+
+    private int durationMs() {
+        if (usingSystem) {
+            if (sysPlayer == null) return video_all;
+            try {
+                return sysPlayer.getDuration();
+            } catch (Throwable t) {
+                return video_all;
+            }
+        }
+        return ijkPlayer == null ? video_all : (int) ijkPlayer.getDuration();
+    }
+
+    private void doSeek(int ms) {
+        if (usingSystem) {
+            if (sysPlayer != null) {
+                try {
+                    sysPlayer.seekTo(ms);
+                } catch (Throwable ignored) {
+                }
+            }
+        } else if (ijkPlayer != null) {
+            ijkPlayer.seekTo(ms);
+        }
+    }
+
+    private void doStart() {
+        if (usingSystem) {
+            if (sysPlayer != null) {
+                try {
+                    sysPlayer.start();
+                } catch (Throwable ignored) {
+                }
+            }
+        } else if (ijkPlayer != null) {
+            ijkPlayer.start();
+        }
+    }
+
+    private void doPause() {
+        if (usingSystem) {
+            if (sysPlayer != null) {
+                try {
+                    sysPlayer.pause();
+                } catch (Throwable ignored) {
+                }
+            }
+        } else if (ijkPlayer != null) {
+            ijkPlayer.pause();
+        }
+    }
+
+    private void doSpeed(float speed) {
+        if (usingSystem) {
+            if (!SpeedCompat.apply(sysPlayer, speed)) {
+                Toast.makeText(this, R.string.wp_speed_unsupported, Toast.LENGTH_SHORT).show();
+            }
+        } else if (ijkPlayer != null) {
+            ijkPlayer.setSpeed(speed);
+        }
+    }
+
+    private int videoWidth() {
+        if (usingSystem) return sysPlayer == null ? 0 : sysPlayer.getVideoWidth();
+        return ijkPlayer == null ? 0 : ijkPlayer.getVideoWidth();
+    }
+
+    private int videoHeight() {
+        if (usingSystem) return sysPlayer == null ? 0 : sysPlayer.getVideoHeight();
+        return ijkPlayer == null ? 0 : ijkPlayer.getVideoHeight();
+    }
+
+    // ------------------------------------------------------------------ 控制层
+
+    /** 进度条与倍速面板只绑一次，ijk / 系统解码共用。 */
+    private void bindUI() {
+        if (uiBound) {
+            seekbar_progress.setMax(Math.max(video_all, 1));
+            return;
+        }
+        uiBound = true;
+
+        seekbar_progress.setMax(Math.max(video_all, 1));
         seekbar_progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -379,24 +699,17 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
                 isSeeking = false;
-                if (ijkPlayer != null) ijkPlayer.seekTo(seekBar.getProgress());
+                doSeek(seekBar.getProgress());
                 autohideReset();
             }
         });
 
-        if (startPosition > 5000) {
-            ijkPlayer.seekTo(startPosition);
-            Toast.makeText(this, R.string.wp_resume_from_last, Toast.LENGTH_SHORT).show();
-        }
-        startPosition = 0;
-
-        // 倍速面板（BiliClient 的 seekbar_speed 1:1 搬过来）
         seekbar_speed.setProgress(speed_index);
         seekbar_speed.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 speed_index = progress;
-                if (ijkPlayer != null) ijkPlayer.setSpeed(speed_values[progress]);
+                doSpeed(speed_values[progress]);
                 text_speed.setText(speed_strs[progress]);
                 text_newspeed.setText(speed_strs[progress]);
             }
@@ -421,13 +734,6 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         });
 
         button_video.setOnClickListener(view -> controlVideo());
-        button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PAUSE, 0xFFFFFFFF));
-
-        loading_info.setVisibility(View.GONE);
-        isPlaying = true;
-
-        progressChange();
-        ijkPlayer.start();
     }
 
     private void updateLoopLabel() {
@@ -441,9 +747,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
      * 保证四角不被弧边吃掉（{@code sqrt(w^2 / (h^2/w^2 + 1))}）。
      */
     private void changeVideoSize() {
-        if (!isPrepared || ijkPlayer == null) return;
-        int width = ijkPlayer.getVideoWidth();
-        int height = ijkPlayer.getVideoHeight();
+        if (!isPrepared) return;
+        int width = videoWidth();
+        int height = videoHeight();
         if (width == 0 || height == 0) return;
 
         if (isRoundScreen()) {
@@ -463,6 +769,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                 video_height = height_case2;
             }
         }
+        if (video_width <= 0 || video_height <= 0) return;
 
         runOnUiThread(() -> {
             layout_video.setLayoutParams(new RelativeLayout.LayoutParams(video_width, video_height));
@@ -481,20 +788,19 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         progressTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                if (!isPrepared || !isPlaying || isSeeking || ijkPlayer == null || destroyed) return;
-                video_now = (int) ijkPlayer.getCurrentPosition();
+                if (!isPrepared || !isPlaying || isSeeking || destroyed) return;
+                video_now = positionMs();
                 if (video_now_last != video_now) {
                     video_now_last = video_now;
                     runOnUiThread(() -> {
-                        seekbar_progress.setProgress(video_now);
+                        int max = Math.max(video_all, 1);
+                        if (video_now <= max) seekbar_progress.setProgress(video_now);
                         text_progress.setText(formatTime(video_now) + " / " + formatTime(video_all));
                     });
                 }
             }
         }, 0, 250);
     }
-
-    // ------------------------------------------------------------------ 控制层
 
     private void initUI() {
         DisplayMetrics displayMetrics = new DisplayMetrics();
@@ -586,7 +892,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                 case MotionEvent.ACTION_UP:
                     if (onLongClick) {
                         onLongClick = false;
-                        if (ijkPlayer != null) ijkPlayer.setSpeed(speed_values[speed_index]);
+                        doSpeed(speed_values[speed_index]);
                         text_speed.setText(speed_strs[speed_index]);
                     }
                     if (gesture_moved) gesture_moved = false;
@@ -610,10 +916,10 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         });
 
         layout_control.setOnLongClickListener(view -> {
-            if (ijkPlayer != null && isPlaying) {
+            if (isPlaying) {
                 if (!onLongClick && !gesture_click_disabled) {
                     hidecon.run();
-                    ijkPlayer.setSpeed(3.0F);
+                    doSpeed(3.0F);
                     text_speed.setText("x 3.0");
                     onLongClick = true;
                     return true;
@@ -672,8 +978,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         if (isPlaying) {
             playerPause();
         } else {
-            if (video_now >= video_all - 250 && ijkPlayer != null) {
-                ijkPlayer.seekTo(0);
+            if (video_all > 0 && video_now >= video_all - 250) {
+                doSeek(0);
             }
             playerResume();
         }
@@ -682,7 +988,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
     private void playerPause() {
         isPlaying = false;
-        if (ijkPlayer != null && isPrepared) ijkPlayer.pause();
+        if (isPrepared) doPause();
         if (button_video != null) {
             button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PLAY, 0xFFFFFFFF));
         }
@@ -690,7 +996,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
     private void playerResume() {
         isPlaying = true;
-        if (ijkPlayer != null && isPrepared) ijkPlayer.start();
+        if (isPrepared) doStart();
         if (button_video != null) {
             button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PAUSE, 0xFFFFFFFF));
         }
@@ -751,7 +1057,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                 rotary = event.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER);
             } catch (Exception ignored) {
             }
-            if (rotary && ijkPlayer != null && isPrepared) {
+            if (rotary && isPrepared) {
                 float axis = event.getAxisValue(MotionEvent.AXIS_SCROLL);
                 if (axis != 0f) {
                     seekToPosition(video_now + (axis > 0 ? CROWN_STEP_MS : -CROWN_STEP_MS));
@@ -765,7 +1071,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private void seekToPosition(long position) {
         if (position < 0) position = 0;
         if (video_all > 0 && position > video_all) position = video_all;
-        if (ijkPlayer != null) ijkPlayer.seekTo(position);
+        doSeek((int) position);
         video_now = (int) position;
         seekbar_progress.setProgress(video_now);
         text_progress.setText(formatTime(video_now) + " / " + formatTime(video_all));
@@ -819,6 +1125,17 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         int seconds = total % 60;
         if (hours > 0) return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
         return String.format(Locale.US, "%d:%02d", minutes, seconds);
+    }
+
+    /** 日志里只留 scheme + host，别把签名参数打出去。 */
+    private static String mask(String url) {
+        try {
+            Uri u = Uri.parse(url);
+            String host = u.getHost();
+            return u.getScheme() + "://" + (host == null ? "?" : host) + "/…（" + url.length() + " 字符）";
+        } catch (Throwable t) {
+            return "?";
+        }
     }
 
     private boolean isRoundScreen() {

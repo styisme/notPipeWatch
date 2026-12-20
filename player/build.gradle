@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.library'
+    id 'maven-publish'
 }
 
 android {
@@ -9,6 +10,8 @@ android {
     defaultConfig {
         minSdk 14
         targetSdk 26
+        // 把 JNI 的 keep 规则带给宿主：ijk 的 native 方法按名字注册，混淆掉就静音失败
+        consumerProguardFiles 'consumer-rules.pro'
     }
 
     compileOptions {
@@ -21,10 +24,35 @@ android {
         checkReleaseBuilds false
         disable 'MissingTranslation'
     }
+
+    // AGP 8 出 AAR 供 JitPack 发布，必须显式声明变体
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
 }
 
-// 只依赖仓库内的 ijkplayer-java（BiliClient 版 ijk 的 Java 层），
-// 原生库走 player/src/main/jniLibs/armeabi-v7a/，不引 appcompat / media3。
+// 单模块内含 ijk 的 Java 层（tv.danmaku.ijk.media.player），原生库走 jniLibs，无外部依赖
 dependencies {
-    api project(':ijkplayer-java')
+}
+
+/*
+ * 分发坐标（与 wear-uikit 同一套 JitPack 玩法）：
+ *   com.github.styisme.notPipePlayer:player:<tag>
+ * 版本号由 JitPack 传入的 tag 决定，本地发布时回落到 gradle.properties 里的 VERSION_NAME。
+ */
+def libVersion = System.getenv('VERSION_NAME') ?: (project.findProperty('VERSION_NAME') ?: '0.3.0')
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                groupId = 'com.github.styisme.notPipePlayer'
+                artifactId = 'player'
+                version = libVersion
+            }
+        }
+    }
 }

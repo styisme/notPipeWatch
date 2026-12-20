@@ -12,4 +12,6 @@
     <string name="wp_loop_on">循环：开</string>
     <string name="wp_loop_off">循环：关</string>
     <string name="wp_volume">音量 %1$d%%</string>
+    <string name="wp_sys_decoder">系统解码</string>
+    <string name="wp_speed_unsupported">此视频不支持倍速</string>
 </resources>

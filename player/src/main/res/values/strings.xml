@@ -12,4 +12,6 @@
     <string name="wp_loop_on">Loop: on</string>
     <string name="wp_loop_off">Loop: off</string>
     <string name="wp_volume">Volume %1$d%%</string>
+    <string name="wp_sys_decoder">System decoder</string>
+    <string name="wp_speed_unsupported">Speed not supported here</string>
 </resources>

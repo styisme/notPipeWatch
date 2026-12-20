@@ -12,4 +12,6 @@
     <string name="wp_loop_on">Repetir: sí</string>
     <string name="wp_loop_off">Repetir: no</string>
     <string name="wp_volume">Volumen %1$d%%</string>
+    <string name="wp_sys_decoder">Decodificador del sistema</string>
+    <string name="wp_speed_unsupported">Velocidad no compatible</string>
 </resources>

@@ -1432,6 +1432,11 @@ public class VideoActivity extends WatchActivity {
                 Math.max(playerResumePosition, videoPosition));
         // 听视频：播放页据此只出声、不出画面，并允许熄屏继续放
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_AUDIO_ONLY, pendingAudioOnly);
+        // 代理：播放器自己拿不到本工程的偏好，地址随 Intent 带过去
+        String proxy = io.github.gohoski.notpipe.http.ProxyManager.playerProxyAddress(this);
+        if (proxy != null) {
+            intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_PROXY, proxy);
+        }
         pendingAudioOnly = false;
         addToHistory();
         try {

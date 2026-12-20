@@ -55,7 +55,8 @@ public class HttpClient {
         try {
             URL url = new URL(request.getBaseUrl() + request.getEndpoint());
             Log.d("HttpClient", url.toString());
-            connection = (HttpURLConnection) url.openConnection();
+            // 配了代理就先经过代理（本类所有请求都从这里出）
+            connection = (HttpURLConnection) ProxyManager.open(url);
             connection.setRequestMethod(request.getMethod());
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(timeout);
@@ -192,7 +193,8 @@ public class HttpClient {
         try {
             URL url = new URL(baseUrl+urlString);
             Log.d("HttpClient", url.toString());
-            connection = (HttpURLConnection) url.openConnection();
+            // 配了代理就先经过代理（本类所有请求都从这里出）
+            connection = (HttpURLConnection) ProxyManager.open(url);
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(timeout);
             connection.setReadTimeout(timeout);

@@ -25,6 +25,7 @@ import io.github.gohoski.notpipe.util.InstancesUpdater;
 import io.github.gohoski.notpipe.util.LegacyTask;
 import io.github.gohoski.notpipe.watch.WatchLocale;
 import io.github.gohoski.notpipe.watch.WatchPrefs;
+import io.github.gohoski.notpipe.http.ProxyManager;
 import io.github.gohoski.watchplayer.PlayerPrefs;
 
 /**
@@ -208,6 +209,7 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
         setupLanguageSection();
         setupWatchUiSection();
         setupPlayerSection();
+        setupProxySection();
     }
 
     /**
@@ -343,6 +345,56 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
                 Toast.makeText(context, R.string.watch_ui_restart, Toast.LENGTH_SHORT).show();
             });
         }
+    }
+
+    /**
+     * 代理分区：一个开关 + 服务器 + 端口，改完立刻写进 {@code notpipe_proxy} 偏好。
+     *
+     * <p>不用等"保存"：这三个值由 {@code ProxyManager} 每次发请求时现读，
+     * 所以改完下一次请求就走了代理，播放则从下一支视频开始。
+     */
+    private void setupProxySection() {
+        final CheckBox enabledChk = (CheckBox) findViewById(R.id.proxy_enabled_chk);
+        final EditText hostEdit = (EditText) findViewById(R.id.proxy_host_edit);
+        final EditText portEdit = (EditText) findViewById(R.id.proxy_port_edit);
+        if (enabledChk == null || hostEdit == null || portEdit == null) return;
+
+        enabledChk.setChecked(ProxyManager.isEnabled(context));
+        hostEdit.setText(ProxyManager.getRawHost(context));
+        portEdit.setText(String.valueOf(ProxyManager.getPort(context)));
+
+        final Runnable persist = new Runnable() {
+            @Override
+            public void run() {
+                int port = ProxyManager.DEFAULT_PORT;
+                try {
+                    String text = portEdit.getText().toString().trim();
+                    if (text.length() > 0) port = Integer.parseInt(text);
+                } catch (NumberFormatException ignored) {
+                }
+                ProxyManager.save(context, enabledChk.isChecked(),
+                        hostEdit.getText().toString(), port);
+            }
+        };
+
+        enabledChk.setOnCheckedChangeListener((buttonView, isChecked) -> persist.run());
+
+        android.text.TextWatcher watcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                persist.run();
+            }
+        };
+        hostEdit.addTextChangedListener(watcher);
+        portEdit.addTextChangedListener(watcher);
     }
 
     /**

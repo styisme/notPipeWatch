@@ -77,6 +77,11 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
      * 对应 BiliClient 播放页里"听视频"那套逻辑。
      */
     public static final String EXTRA_AUDIO_ONLY = "io.github.gohoski.watchplayer.AUDIO_ONLY";
+    /**
+     * HTTP 代理地址，形如 {@code 127.0.0.1:7890}，可选。
+     * 传了就通过 ijk 的 {@code http_proxy} 走代理拉流；不传直连。
+     */
+    public static final String EXTRA_PROXY = "io.github.gohoski.watchplayer.PROXY";
 
     /** 表冠一格跳多少毫秒。 */
     private static final int CROWN_STEP_MS = 5000;
@@ -124,6 +129,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private boolean doubleMoveEnabled = true;
     private boolean backgroundPlay = false;
     private String displayMode = PlayerPrefs.DISPLAY_AUTO;
+    /** 流地址要不要经代理拉，空 = 直连。 */
+    private String proxyAddress;
     private boolean gesture_moved, gesture_scaled, gesture_click_disabled;
     private boolean onLongClick = false;
 
@@ -185,6 +192,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         setContentView(R.layout.watch_player);
         findview();
 
+        proxyAddress = getIntent().getStringExtra(EXTRA_PROXY);
         video_url = getIntent().getStringExtra(EXTRA_URL);
         startPosition = getIntent().getIntExtra(EXTRA_POSITION, 0);
         String title = getIntent().getStringExtra(EXTRA_TITLE);
@@ -335,6 +343,12 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         // ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删），
         // 另外补了 UA：缺 UA 时多数 CDN 直接 403，这也是"点了就报无法播放"的常见原因。
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "user_agent", HTTP_UA);
+        // 代理：ffmpeg 的 http 协议自己会为 https 目标打 CONNECT 隧道
+        if (proxyAddress != null && proxyAddress.length() > 0) {
+            String proxyUrl = proxyAddress.startsWith("http") ? proxyAddress : "http://" + proxyAddress;
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "http_proxy", proxyUrl);
+            Log.i(TAG, "using proxy " + proxyUrl);
+        }
         if (audioOnly) {
             // 听视频：直接关掉视频轨，省掉整条解码链（BiliClient 同样这么干）
             ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "vn", 1);

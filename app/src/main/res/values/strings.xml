@@ -253,4 +253,12 @@
     <string name="player_scale">Pinch to scale video</string>
     <string name="player_double_move">Move video while scaled</string>
     <string name="player_restart_hint">Takes effect on the next video.</string>
+
+    <!-- 代理 -->
+    <string name="proxy_section">Proxy</string>
+    <string name="proxy_enable">Send traffic through a proxy</string>
+    <string name="proxy_host">Server</string>
+    <string name="proxy_host_hint">127.0.0.1</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_hint">HTTP proxy only. API calls, thumbnails and video streams all go through it; changes apply to the next request / next video.</string>
 </resources>

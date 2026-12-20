@@ -121,7 +121,8 @@ public class ImageLoader {
                 ByteArrayOutputStream bos = null;
                 try {
                     URL aURL = new URL(url);
-                    conn = (HttpURLConnection) aURL.openConnection();
+                    // 封面图也走代理，否则开了代理首页会一片空白
+                    conn = (HttpURLConnection) io.github.gohoski.notpipe.http.ProxyManager.open(aURL);
                     conn.setConnectTimeout(5000);
                     conn.setReadTimeout(10000);
                     conn.connect();

@@ -177,4 +177,12 @@
     <string name="player_scale">Escalar el vídeo con dos dedos</string>
     <string name="player_double_move">Mover el vídeo al escalarlo</string>
     <string name="player_restart_hint">Se aplica al siguiente vídeo.</string>
+
+    <!-- Proxy -->
+    <string name="proxy_section">Proxy</string>
+    <string name="proxy_enable">Usar un proxy</string>
+    <string name="proxy_host">Servidor</string>
+    <string name="proxy_host_hint">127.0.0.1</string>
+    <string name="proxy_port">Puerto</string>
+    <string name="proxy_hint">Solo proxy HTTP. Las llamadas a la API, las miniaturas y el vídeo pasan por él; se aplica al siguiente vídeo.</string>
 </resources>

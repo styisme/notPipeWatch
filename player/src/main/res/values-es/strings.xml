@@ -6,4 +6,10 @@
     <string name="wp_speed">Velocidad</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">No se puede reproducir este vídeo</string>
+    <string name="wp_loading_video">Preparando el vídeo…</string>
+    <string name="wp_buffering">Cargando…</string>
+    <string name="wp_resume_from_last">Reanudado desde la última posición</string>
+    <string name="wp_loop_on">Repetir: sí</string>
+    <string name="wp_loop_off">Repetir: no</string>
+    <string name="wp_volume">Volumen %1$d%%</string>
 </resources>

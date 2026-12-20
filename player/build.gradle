@@ -23,7 +23,8 @@ android {
     }
 }
 
-// 零依赖：只用 Android framework，不引 appcompat / media3，
-// 方便任何手表工程直接 include 这个模块。
+// 只依赖仓库内的 ijkplayer-java（BiliClient 版 ijk 的 Java 层），
+// 原生库走 player/src/main/jniLibs/armeabi-v7a/，不引 appcompat / media3。
 dependencies {
+    api project(':ijkplayer-java')
 }

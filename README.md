@@ -6,8 +6,8 @@
 
 > notPipe 的手表版。界面按"顶栏页码 + 药丸分页 + 深色圆角卡片 + 表冠滚动"这套手表范式重新实现，业务层沿用 notPipe 的 YouTube / Invidious / Piped / Yt2009 取流能力。
 
-[![Version](https://img.shields.io/badge/version-0.10.1dev-512BD4)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-0.11.0dev-512BD4)]()
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
 
@@ -26,16 +26,19 @@
 
 ## 📦 版本与来源
 
-当前版本：**v0.6.1dev**，完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**v0.11.0dev**，完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 | 部分 | 来源 | 许可 |
 | --- | --- | --- |
 | 业务层（取流、播放、缓存、五个页面的业务逻辑） | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
 | JSON 解析（`cc.nnproject.json`，源码内联） | Arman Jussupgaliyev | MIT（见 `LICENSE-NNJSON`） |
-| 界面层（基类、时钟、表冠、主题、布局、图标） | 本工程自行实现 | MIT |
+| 界面层（基类、时钟、表冠、主题、布局、图标） | 本工程自行实现 | GPL-3.0（随整体分发） |
+| 播放器 `player/` | [styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)，移植自 BiliClient 的 `PlayerActivity` 与 ijkplayer | GPL-3.0 |
 | 圆屏判定、圆屏留白与滚轮滚动 | [styisme/wear-uikit](https://github.com/styisme/wear-uikit)（`com.github.styisme:wear-uikit:v1.7.1`） | MIT |
 
-> **界面层的设计灵感来自 [哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**（GPL-3.0）：顶栏页码 + 表盘时钟、点顶栏返回、圆屏内缩、表冠滚动这些交互形态是照它在手表上的观感做的；但**没有使用它的任何源代码、布局或资源文件**。v0.6.0dev 曾直接复用其代码（因此当时只能按 GPL-3.0 发布），v0.6.1dev 已把这部分全部重写删除。来源与边界详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
+> **界面层范式来自 [哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**（GPL-3.0）：顶栏页码 + 表盘时钟、点顶栏返回、右上角菜单、圆屏内缩、表冠滚动这些交互形态照它在手表上的观感做，界面层代码为本工程自行编写。
+>
+> **但播放器 `player/` 是 BiliClient 播放器的直接移植**（`PlayerActivity` + `ijkplayer-java` + 三个 ijk 原生库 + 裁剪后的 `activity_player.xml`），因此**整个应用按 GPL-3.0 分发**（v0.11.0dev 起，此前为 MIT）。来源与边界详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
 
 ---
 
@@ -59,9 +62,9 @@
 - **`WatchList`**：`ListView` + 表冠（监听 `SOURCE_ROTARY_ENCODER`，倍率读偏好，默认 3×），按行高做阻尼滚动。
 
 ### ▶️ 播放器独立成库
-- 播放页（`PlayerActivity` + 自绘控制层）已抽到独立仓库 **[styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)**（MIT，零依赖，`minSdk 14`）。
+- 播放页（`PlayerActivity`，ijkplayer 内核）已抽到独立仓库 **[styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)**（GPL-3.0，`minSdk 14`，移植自哔哩终端的播放器）。
 - 能力：传 URL 直接起播、退出回传进度、表冠 ±5 秒、单击显隐 / 双击暂停 / 左右拖动 seek / 长按 2×、倍速 0.5×~2×（API 23+）、沉浸式全屏。
-- 主工程用 `implementation project(':player')` 引用（源码内联在 `player/`，与上游仓库一致），主工程许可仍为 MIT。
+- 主工程用 `implementation project(':player')` 引用（源码内联在 `player/` 与上游仓库一致），因链接 GPL 代码，主工程整体按 GPL-3.0 分发。
 
 ### 🎬 notPipe 的能力原样保留
 - **多后端取流**：Invidious、Piped、Yt2009、TypeType、YtApiLegacy，实例列表可远程更新。
@@ -115,4 +118,4 @@ export ANDROID_HOME=/path/to/android-sdk
 
 ## 📄 许可
 
-MIT。业务层来自 notPipe（WTFPL v2），JSON 来自 `cc.nnproject.json`（MIT，保留 `LICENSE-NNJSON`）。二次分发请保留 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) 中的署名与致谢。
+[GNU GPL v3.0](LICENSE)：播放器移植自哔哩终端 BiliClient（GPL-3.0），链接它的整体必须按 GPL 分发。业务层来自 notPipe（WTFPL v2），JSON 来自 `cc.nnproject.json`（MIT，保留 `LICENSE-NNJSON`）。二次分发请保留 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) 中的署名与致谢。

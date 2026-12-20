@@ -6,8 +6,8 @@
 
 > The watch edition of notPipe. The UI is re-implemented for small round screens (top bar with page name and clock, pill tabs, dark rounded cards, rotary-crown scrolling); the data layer is notPipe's YouTube / Invidious / Piped / Yt2009 stack.
 
-[![Version](https://img.shields.io/badge/version-0.10.1dev-512BD4)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-0.11.0dev-512BD4)]()
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 [![Platform](https://img.shields.io/badge/platform-Android%204.0%2B-brightgreen)]()
 
@@ -23,13 +23,14 @@ Details: [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
 
 ## 📦 Version and provenance
 
-Current version: **v0.10.1dev**. History: [CHANGELOG.md](CHANGELOG.md).
+Current version: **v0.11.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
 
 | Part | Source | License |
 | --- | --- | --- |
 | Business layer (streaming, playback, cache, the logic behind all five screens) | [gohoski/notPipe](https://github.com/gohoski/notPipe) | WTFPL v2 |
 | JSON parser (`cc.nnproject.json`, inlined source) | Arman Jussupgaliyev | MIT (`LICENSE-NNJSON`) |
-| UI layer (base activity, clock, crown, theme, layouts, icons) | Written for this project | MIT |
+| UI layer (base activity, clock, crown, theme, layouts, icons) | Written for this project | GPL-3.0 (as part of the whole) |
+| Player `player/` | [styisme/notPipePlayer](https://github.com/styisme/notPipePlayer), ported from BiliClient's `PlayerActivity` + ijkplayer | GPL-3.0 |
 | Round-screen detection/insets and wheel scrolling | [styisme/wear-uikit](https://github.com/styisme/wear-uikit) (`com.github.styisme:wear-uikit:v1.7.1`) | MIT |
 
 > **The UI paradigm is inspired by [BiliClient / 哔哩终端](https://github.com/huanli233/BiliClient)** (GPL-3.0): top-bar page name with a clock, tap-to-exit bar, round-screen insets, crown scrolling. **No BiliClient source code, layout or resource is included.** v0.6.0dev did reuse its code (hence GPL-3.0 at the time); v0.6.1dev rewrote and removed all of it. See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
@@ -75,4 +76,4 @@ Gradle 8.10.2 + AGP 8.7.3 + JDK 17, compileSdk 33 / minSdk 14 / targetSdk 26. **
 
 ## 📄 License
 
-MIT.
+GNU GPL v3.0 — the player is ported from BiliClient (GPL-3.0), so everything linking it ships under GPL.

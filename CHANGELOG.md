@@ -2,7 +2,24 @@
 
 本文件记录版本更新历史，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-> **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式**独立实现**（未包含其 GPL 代码），业务来自 notPipe（WTFPL）的取流与播放，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
+> **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
+
+## [0.11.0dev] - 2026-12-20
+
+### Changed
+- **播放器换成哔哩终端移植版**（`player/` 完全重做，同源仓库 [styisme/notPipePlayer](https://github.com/styisme/notPipePlayer) v0.2.0）：
+  - 内核从 `VideoView` / `MediaPlayer` 换成 **ijkplayer**：内置 `ijkplayer-java` 与 `libijkplayer.so` / `libijkffmpeg.so` / `libijksdl.so`（`armeabi-v7a`），沿用哔哩终端的整套 ijk 参数（`mediacodec`、`framedrop 4`、`start-on-prepared`、`soundtouch`、`reconnect`、15MB 缓冲等）。
+  - `PlayerActivity` 按哔哩终端的 `PlayerActivity` 改写：surface/texture 双通道（`SDK < 26` 用 `TextureView`）、`changeVideoSize` 保留等比与**圆屏内接矩形**两套算法、双指缩放 1×–5× 与拖移（带边界钳制）、双击复位/播放暂停、长按临时 3×、250ms 进度定时器、`secondaryProgress` 缓冲显示。
+  - 控制层改为 XML（`watch_player.xml`，由哔哩终端的 `activity_player.xml` 裁剪），含进度条、时间码、播放暂停、倍速面板（0.5×–3.0× 八档）、循环开关、音量提示；表冠仍为 ±5 秒。
+  - 删除旧的自行实现 `PlayerControls` / `PlaybackSpeed`。
+
+### Changed（许可）
+- **LICENSE 由 MIT 改为 GNU GPL v3.0**。`player/` 是 GPL 代码的直接移植，链接它的应用必须整体按 GPL 分发；`README` / `NOTICE` / `docs/ATTRIBUTION.md` 已同步重写，逐项列出 BiliClient 的来源与取用范围。
+
+### Notes
+- 原生库只有 `armeabi-v7a`（哔哩终端仓库本身也只带这一套），纯 64 位设备无法运行；需要时得自己补编译 ijk。
+- 版本 `0.10.1dev` → `0.11.0dev`，`versionCode 14` → `15`。
+- 本版仍未在真机上验证播放（构建环境无 KVM，模拟器起不来）。
 
 ## [0.10.1dev] - 2026-12-19
 

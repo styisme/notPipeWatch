@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wp_play">Играть</string>
+    <string name="wp_play">Воспроизвести</string>
     <string name="wp_pause">Пауза</string>
     <string name="wp_close">Закрыть</string>
     <string name="wp_speed">Скорость</string>
     <string name="wp_speed_format">%1$s×</string>
-    <string name="wp_error">Не удаётся воспроизвести это видео</string>
+    <string name="wp_error">Не удаётся воспроизвести видео</string>
+    <string name="wp_loading_video">Подготовка видео…</string>
+    <string name="wp_buffering">Буферизация…</string>
+    <string name="wp_resume_from_last">Продолжено с последней позиции</string>
+    <string name="wp_loop_on">Повтор: вкл</string>
+    <string name="wp_loop_off">Повтор: выкл</string>
+    <string name="wp_volume">Громкость %1$d%%</string>
 </resources>

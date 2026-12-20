@@ -16,5 +16,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "notPipeWatch"
 include ':app'
-// 播放器部分独立成库（源码同 notPipePlayer 仓库，MIT）
+// 播放器部分独立成库（源码同 notPipePlayer 仓库，GPL-3.0）
 include ':player'
+// 播放器用的 ijk 内核 Java 层（随播放器仓库一起分发）
+include ':ijkplayer-java'

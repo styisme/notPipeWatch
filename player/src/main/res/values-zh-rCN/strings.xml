@@ -6,4 +6,10 @@
     <string name="wp_speed">倍速</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">无法播放该视频</string>
+    <string name="wp_loading_video">正在准备视频…</string>
+    <string name="wp_buffering">缓冲中…</string>
+    <string name="wp_resume_from_last">已从上次位置继续</string>
+    <string name="wp_loop_on">循环：开</string>
+    <string name="wp_loop_off">循环：关</string>
+    <string name="wp_volume">音量 %1$d%%</string>
 </resources>

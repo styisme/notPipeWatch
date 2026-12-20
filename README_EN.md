@@ -35,6 +35,8 @@ Current version: **v0.11.0dev**. History: [CHANGELOG.md](CHANGELOG.md).
 
 > **The UI paradigm is inspired by [BiliClient / 哔哩终端](https://github.com/huanli233/BiliClient)** (GPL-3.0): top-bar page name with a clock, tap-to-exit bar, round-screen insets, crown scrolling. **No BiliClient source code, layout or resource is included.** v0.6.0dev did reuse its code (hence GPL-3.0 at the time); v0.6.1dev rewrote and removed all of it. See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
 
+With gratitude to huanli233, author of BiliClient.
+
 ---
 
 ## ✨ What you get

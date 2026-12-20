@@ -40,6 +40,8 @@
 >
 > **但播放器 `player/` 是 BiliClient 播放器的直接移植**（`PlayerActivity` + `ijkplayer-java` + 三个 ijk 原生库 + 裁剪后的 `activity_player.xml`），因此**整个应用按 GPL-3.0 分发**（v0.11.0dev 起，此前为 MIT）。来源与边界详见 [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)。
 
+谨以致谢 huanli233（哔哩终端作者）。
+
 ---
 
 ## ✨ 核心特性

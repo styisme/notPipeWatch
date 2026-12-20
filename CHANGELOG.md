@@ -4,6 +4,15 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.11.1dev] - 2026-12-20
+
+### Changed
+- **应用图标扁平化**：去掉原来红胶囊上的渐变与投影，改为纯色填充 + 粗体无衬线字（`not` 白色、`Pipe` 放在扁平红胶囊里）。
+- **图标补齐多密度**：原来只有一张 96×96 放在 `drawable/`（等同 mdpi），高密度屏上被放大糊掉；现按 `drawable-mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi` 输出 48/72/96/144/192 五档，均从 1024px 母图 LANCZOS 缩出。
+
+### Notes
+- 版本 `0.11.0dev` → `0.11.1dev`，`versionCode 15` → `16`。纯图标改动，不动播放器与业务逻辑。
+
 ## [0.11.0dev] - 2026-12-20
 
 ### Changed

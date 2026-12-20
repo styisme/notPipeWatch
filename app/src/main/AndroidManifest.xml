@@ -56,6 +56,30 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".settings.AppearanceSettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/settings_ui"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".settings.PlayerSettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/player_section"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".settings.StreamSettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/settings_stream"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".settings.ProxySettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/proxy_section"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".OfflineActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/offline_cache"

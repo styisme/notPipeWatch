@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">
 
-                <RadioButton
+                <org.uikit.UikitCompatRadioButton
                     android:id="@+id/radio_ytfixer"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
@@ -55,7 +55,7 @@
                     android:textColor="#888888"
                     android:visibility="gone"/>
 
-                <RadioButton
+                <org.uikit.UikitCompatRadioButton
                     android:id="@+id/radio_yt2009"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
@@ -160,7 +160,7 @@
                 android:text="@string/auth_check_status" />
         </LinearLayout>
 
-        <ProgressBar
+        <org.uikit.UikitLoadingView
             android:id="@+id/auth_loading"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

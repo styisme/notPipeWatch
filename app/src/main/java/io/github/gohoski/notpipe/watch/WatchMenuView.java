@@ -2,139 +2,92 @@ package io.github.gohoski.notpipe.watch;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 
-import io.github.gohoski.notpipe.R;
-import io.github.gohoski.notpipe.ui.watch.WatchUi;
+import org.uikit.UikitBottomSheet;
+import org.uikit.UikitListItem;
+import org.uikit.UikitLinearList;
 
 /**
- * 右上角菜单的浮层：半透明遮罩 + 圆角卡片 + 若干行。
+ * 顶栏菜单，落到手表 UI 库的底部弹层（{@code UikitBottomSheet}）上。
  *
- * <p>哔哩终端在手表上把主功能收进顶栏菜单，而不是铺一排 Tab；这里按同样思路实现：
- * 页面外再压一页不占常驻布局的东西，点空白处关掉。
+ * <p>哔哩终端在手表上把主功能收进顶栏菜单，而不是铺一排 Tab；这里沿用同一思路，
+ * 但浮层本身不再自绘——圆角、遮罩、进出动画与收起手势都交给 UI 库，
+ * 保证跟设置页、选择器这些 uikit 页面是同一套观感。
+ *
+ * <p>调用方仍在用老签名（{@code showIn(...)} / {@code show(host, ...)}），
+ * 所以这个类保留成一层薄包装：内部把 items 铺成 {@link UikitListItem} 列表，
+ * 点中哪条就把 index 回给回调，然后关掉弹层。
  */
-public final class WatchMenuView extends FrameLayout {
+public final class WatchMenuView {
 
     /** 选中回调，index 与传入的 items 一一对应。 */
     public interface OnMenuSelectedListener {
         void onMenuSelected(int index);
     }
 
-    private WatchMenuView(Context context) {
-        super(context);
+    private UikitBottomSheet sheet;
+
+    private WatchMenuView() {
     }
 
     /**
-     * 在 host 上显示一份菜单。
+     * 在宿主上显示一份菜单。
      *
-     * @param host     通常传 {@code findViewById(android.R.id.content)}
-     * @param title    卡片顶部小标题，可为 null
+     * @param context  宿主，通常是 Activity（也接受它的 content 容器所在的 Context）
+     * @param title    弹层顶部标题，可为 null
      * @param items    菜单项文案
      * @param checked  当前项下标，负值表示不高亮
      * @param listener 选中回调
      */
-    public static WatchMenuView show(ViewGroup host, CharSequence title, String[] items,
-                                     int checked, final OnMenuSelectedListener listener) {
-        if (host == null || items == null || items.length == 0) return null;
-        Context ctx = host.getContext();
-        final WatchMenuView menu = new WatchMenuView(ctx);
-        menu.setBackgroundColor(0xB3000000);
-        menu.setClickable(true);
-        menu.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                menu.dismiss();
-            }
-        });
+    public static WatchMenuView showIn(Context context, CharSequence title, String[] items,
+                                       int checked, final OnMenuSelectedListener listener) {
+        if (context == null || items == null || items.length == 0) return null;
 
-        ScrollView scroll = new ScrollView(ctx);
-        scroll.setVerticalScrollBarEnabled(false);
-        LinearLayout card = new LinearLayout(ctx);
-        card.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(WatchUi.dp(ctx, 8f));
-        bg.setColor(ctx.getResources().getColor(R.color.card));
-        card.setBackgroundDrawable(bg);
-        int pad = WatchUi.dp(ctx, 8f);
-        card.setPadding(pad, WatchUi.dp(ctx, 6f), pad, WatchUi.dp(ctx, 6f));
-        card.setClickable(true);
-        // 卡片自身吃掉点击，避免点菜单内容时把菜单关掉
-        card.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-            }
-        });
+        final WatchMenuView menu = new WatchMenuView();
 
-        if (title != null && title.length() > 0) {
-            TextView head = new TextView(ctx);
-            head.setText(title);
-            head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
-            head.setTextColor(WatchUi.textSecondary(ctx));
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            head.setPadding(WatchUi.dp(ctx, 4f), 0, WatchUi.dp(ctx, 4f), WatchUi.dp(ctx, 4f));
-            card.addView(head);
-        }
-
+        UikitLinearList list = new UikitLinearList(context);
         for (int i = 0; i < items.length; i++) {
             final int index = i;
-            TextView row = new TextView(ctx);
-            row.setText(items[i]);
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            row.setSingleLine(true);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(WatchUi.dp(ctx, 6f), WatchUi.dp(ctx, 7f),
-                    WatchUi.dp(ctx, 6f), WatchUi.dp(ctx, 7f));
-            if (i == checked) {
-                row.setTextColor(ctx.getResources().getColor(R.color.accent));
-                row.getPaint().setFakeBoldText(true);
-            } else {
-                row.setTextColor(WatchUi.textPrimary(ctx));
-            }
-            row.setOnClickListener(new OnClickListener() {
+            // 列表项只有标题、副标题两个槽；当前项用副标题里的圆点当"选中"标记
+            String subtitle = (index == checked) ? "·" : null;
+            UikitListItem item = new UikitListItem(context, items[i], subtitle);
+            item.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     menu.dismiss();
                     if (listener != null) listener.onMenuSelected(index);
                 }
             });
-            card.addView(row, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // 最后一项后面不画分隔线
+            list.addItem(item, index != items.length - 1);
         }
 
-        scroll.addView(card, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        FrameLayout.LayoutParams scrollLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        scrollLp.gravity = Gravity.CENTER;
-        int margin = WatchUi.dp(ctx, 14f);
-        scrollLp.setMargins(margin, margin, margin, margin);
-        menu.addView(scroll, scrollLp);
-
-        host.addView(menu, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        menu.sheet = new UikitBottomSheet(context, title == null ? null : title.toString(), list);
+        menu.sheet.show();
         return menu;
     }
 
-    /** 关掉菜单并从父容器移除。 */
-    public void dismiss() {
-        ViewGroup parent = (ViewGroup) getParent();
-        if (parent != null) parent.removeView(this);
+    /** 兼容旧调用：原来传的是 content 容器，这里取它的 Context 即可。 */
+    public static WatchMenuView show(ViewGroup host, CharSequence title, String[] items,
+                                     int checked, OnMenuSelectedListener listener) {
+        if (host == null) return null;
+        return showIn(host.getContext(), title, items, checked, listener);
     }
 
-    /** 在 Activity 的 content 根容器上显示菜单。 */
-    public static WatchMenuView showIn(Activity activity, CharSequence title, String[] items,
-                                       int checked, OnMenuSelectedListener listener) {
-        View root = activity.findViewById(android.R.id.content);
-        if (!(root instanceof ViewGroup)) return null;
-        return show((ViewGroup) root, title, items, checked, listener);
+    /** Activity 版本。 */
+    public static WatchMenuView show(Activity activity, CharSequence title, String[] items,
+                                     int checked, OnMenuSelectedListener listener) {
+        return showIn(activity, title, items, checked, listener);
+    }
+
+    /** 关掉弹层；页面退出时顺手调一下，避免残留窗口。 */
+    public void dismiss() {
+        if (sheet == null) return;
+        try {
+            sheet.dismiss();
+        } catch (Throwable ignored) {
+        }
     }
 }

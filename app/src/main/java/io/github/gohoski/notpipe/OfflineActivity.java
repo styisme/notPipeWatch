@@ -113,7 +113,7 @@ public class OfflineActivity extends WatchActivity {
         OfflineItem item = items.get(position);
         File file = OfflineCache.fileFor(this, item.id);
         if (!file.exists() || file.length() == 0) {
-            Toast.makeText(this, R.string.offline_file_missing, Toast.LENGTH_SHORT).show();
+            toast(R.string.offline_file_missing);
             reload();
             return;
         }
@@ -129,44 +129,38 @@ public class OfflineActivity extends WatchActivity {
         try {
             startActivity(intent);
         } catch (Exception e) {
-            Toast.makeText(this, R.string.fetch_video_url_failed, Toast.LENGTH_SHORT).show();
+            toast(R.string.fetch_video_url_failed);
         }
     }
 
     private void confirmDelete(final int position) {
         if (position < 0 || position >= items.size()) return;
         final OfflineItem item = items.get(position);
-        new AlertDialog.Builder(this)
-                .setTitle(item.title)
-                .setMessage(R.string.offline_delete_confirm)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+        org.uikit.UikitUi.showConfirm(this, item.title, getString(R.string.offline_delete_confirm),
+                new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         OfflineCache.remove(OfflineActivity.this, item.id);
                         reload();
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                });
     }
 
     private void confirmDeleteAll() {
         if (items.isEmpty()) {
-            Toast.makeText(this, R.string.offline_empty, Toast.LENGTH_SHORT).show();
+            toast(R.string.offline_empty);
             return;
         }
-        new AlertDialog.Builder(this)
-                .setMessage(String.format(Locale.getDefault(),
-                        getString(R.string.offline_delete_all_confirm), items.size()))
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+        org.uikit.UikitUi.showConfirm(this, getString(R.string.offline_cache),
+                String.format(Locale.getDefault(),
+                        getString(R.string.offline_delete_all_confirm), items.size()),
+                new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         OfflineCache.removeAll(OfflineActivity.this);
                         reload();
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                });
     }
 
     /** 字节数转成人能读的大小，规则跟设置页的缓存统计一致。 */

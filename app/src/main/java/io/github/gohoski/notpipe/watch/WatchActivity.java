@@ -238,6 +238,28 @@ public abstract class WatchActivity extends AppCompatActivity {
         applyRoundLayout();
     }
 
+    /** 统一走 UI 库的轻提示：圆角、贴底、深色底，比系统 Toast 更像手表该有的样子。 */
+    protected void toast(CharSequence text) {
+        if (text == null) return;
+        try {
+            org.uikit.UikitToast.show(this, text.toString());
+        } catch (Throwable t) {
+            android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    protected void toast(int resId) {
+        toast(getString(resId));
+    }
+
+    /** 圆屏 + 方屏都适用的轻震（uikit 的 HAPTIC_LIGHT）。 */
+    protected void haptic() {
+        try {
+            org.uikit.WearHardwareUtils.vibrate(this, org.uikit.WearHardwareUtils.HAPTIC_LIGHT);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** 在 content 根容器上弹出菜单。 */
     public WatchMenuView showMenu(CharSequence title, String[] items, int checked,
                                   WatchMenuView.OnMenuSelectedListener listener) {

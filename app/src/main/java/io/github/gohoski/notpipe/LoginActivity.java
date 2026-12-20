@@ -43,7 +43,7 @@ public class LoginActivity extends WatchActivity {
     private TextView authUrlDisplay;
     private TextView authCodeDisplay;
     private Button btnCheckStatus;
-    private ProgressBar authLoading;
+    private View authLoading;
 
     private AuthPrompt currentPrompt;
     private Auth currentAuth;
@@ -87,7 +87,7 @@ public class LoginActivity extends WatchActivity {
         authUrlDisplay = (TextView) findViewById(R.id.auth_url_display);
         authCodeDisplay = (TextView) findViewById(R.id.auth_code_display);
         btnCheckStatus = (Button) findViewById(R.id.btn_check_status);
-        authLoading = (ProgressBar) findViewById(R.id.auth_loading);
+        authLoading = findViewById(R.id.auth_loading);
 
         try {
             List<String> yt2009Instances = ConfigManager.getInstance().getConfig().getYt2009Instances();
@@ -115,7 +115,7 @@ public class LoginActivity extends WatchActivity {
             public void onClick(View v) {
                 int checkedId = authBackendGroup.getCheckedRadioButtonId();
                 if (checkedId == R.id.radio_ytfixer) {
-                    Toast.makeText(LoginActivity.this, R.string.ytfixer_not_implemented, Toast.LENGTH_LONG).show();
+                    toast(R.string.ytfixer_not_implemented);
                     return;
                 }
 
@@ -128,11 +128,11 @@ public class LoginActivity extends WatchActivity {
                             url = list.get(0);
                             instanceUrlEdit.setText(url);
                         } else {
-                            Toast.makeText(LoginActivity.this, R.string.incorrect_url, Toast.LENGTH_SHORT).show();
+                            toast(R.string.incorrect_url);
                             return;
                         }
                     } catch (Exception e) {
-                        Toast.makeText(LoginActivity.this, R.string.incorrect_url, Toast.LENGTH_SHORT).show();
+                        toast(R.string.incorrect_url);
                         return;
                     }
                 }
@@ -140,7 +140,7 @@ public class LoginActivity extends WatchActivity {
                 // Ensure trailing slash removed and validate
                 url = AuthManager.normalizeUrl(url);
                 if (!AuthManager.isValidInstanceUrl(url)) {
-                    Toast.makeText(LoginActivity.this, R.string.incorrect_url, Toast.LENGTH_SHORT).show();
+                    toast(R.string.incorrect_url);
                     return;
                 }
 
@@ -154,7 +154,7 @@ public class LoginActivity extends WatchActivity {
             @Override
             public void onClick(View v) {
                 if (currentPrompt == null || currentAuth == null) {
-                    Toast.makeText(LoginActivity.this, R.string.no_auth_session, Toast.LENGTH_SHORT).show();
+                    toast(R.string.no_auth_session);
                     return;
                 }
                 setLoading(true);
@@ -260,14 +260,14 @@ public class LoginActivity extends WatchActivity {
             if (result.error != null) {
                 String msg = result.error.getMessage();
                 if (msg == null || msg.length() == 0) msg = result.error.toString();
-                Toast.makeText(LoginActivity.this, getString(R.string.auth_failed, msg), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.auth_failed, msg));
                 result.error.printStackTrace();
             } else if (result.prompt != null) {
                 currentPrompt = result.prompt;
                 currentAuth = result.auth;
                 currentInstanceUrl = result.instanceUrl;
                 showCodeStage(result.prompt);
-                Toast.makeText(LoginActivity.this, R.string.auth_status_inited, Toast.LENGTH_SHORT).show();
+                toast(R.string.auth_status_inited);
             }
         }
     }
@@ -303,7 +303,7 @@ public class LoginActivity extends WatchActivity {
             if (result.error != null) {
                 String msg = result.error.getMessage();
                 if (msg == null || msg.length() == 0) msg = result.error.toString();
-                Toast.makeText(LoginActivity.this, getString(R.string.auth_check_failed, msg), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.auth_check_failed, msg));
                 result.error.printStackTrace();
             } else if (result.success && result.account != null) {
                 try {
@@ -313,13 +313,13 @@ public class LoginActivity extends WatchActivity {
                     // However This should not happen because NotPipe inits it
                     e.printStackTrace();
                 }
-                Toast.makeText(LoginActivity.this, R.string.auth_success, Toast.LENGTH_LONG).show();
+                toast(R.string.auth_success);
                 setResult(RESULT_OK);
                 finish();
             } else if (!result.success) {
-                Toast.makeText(LoginActivity.this, R.string.auth_status_waiting, Toast.LENGTH_SHORT).show();
+                toast(R.string.auth_status_waiting);
             } else {
-                Toast.makeText(LoginActivity.this, R.string.auth_unknown_state, Toast.LENGTH_SHORT).show();
+                toast(R.string.auth_unknown_state);
             }
         }
     }

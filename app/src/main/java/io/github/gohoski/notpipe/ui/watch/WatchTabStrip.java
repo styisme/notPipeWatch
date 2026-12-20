@@ -1,21 +1,17 @@
 package io.github.gohoski.notpipe.ui.watch;
 
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
-import android.view.Gravity;
-import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
-import io.github.gohoski.notpipe.R;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.uikit.UikitTabView;
 
 /**
- * 药丸分页条：一颗圆角底里的若干等分页签，选中项填哔哩终端的粉色。
- * 哔哩终端在手表上不用 TabWidget，这里用它自己的卡片/圆角语言实现同等交互。
+ * 分页条：本身只是一层壳，真正的控件是手表 UI 库的 {@link UikitTabView}。
+ *
+ * <p>原来这套药丸页签是自己画的（圆角底 + 手写选中态），现在直接把 uikit 的分页条
+ * 塞进来——选中态、触感、切换动画都跟设置页/选择器一致，业务侧不用改调用方式：
+ * 仍然是 {@code setTabs(String[])}、{@code setCurrentTab(int)}、{@code getCurrentTab()}。
  */
 public class WatchTabStrip extends LinearLayout {
 
@@ -23,7 +19,7 @@ public class WatchTabStrip extends LinearLayout {
         void onTabChanged(int index);
     }
 
-    private final List<TextView> items = new ArrayList<>();
+    private UikitTabView tabView;
     private int currentIndex = 0;
     private OnTabChangedListener listener;
 
@@ -39,37 +35,36 @@ public class WatchTabStrip extends LinearLayout {
 
     private void init() {
         setOrientation(HORIZONTAL);
-        setBackgroundResource(R.drawable.watch_pill);
-        int p = WatchUi.dp(getContext(), 2f);
-        setPadding(p, p, p, p);
     }
 
+    /**
+     * 铺页签。每次调用都重建一份 uikit 分页条（uikit 的页签文案在构造时给定）。
+     */
     public void setTabs(String[] tabs) {
         removeAllViews();
-        items.clear();
-        if (tabs == null) return;
-        int h = WatchUi.dp(getContext(), 22f);
-        for (int i = 0; i < tabs.length; i++) {
-            final int index = i;
-            TextView tv = new TextView(getContext());
-            tv.setText(tabs[i]);
-            tv.setTextSize(12f);
-            tv.setGravity(Gravity.CENTER);
-            tv.setSingleLine(true);
-            tv.setLayoutParams(new LayoutParams(0, h, 1f));
-            tv.setOnClickListener(v -> setCurrentTab(index));
-            items.add(tv);
-            addView(tv);
-        }
+        tabView = null;
         currentIndex = 0;
-        applySelection();
+        if (tabs == null || tabs.length == 0) return;
+
+        tabView = new UikitTabView(getContext(), tabs);
+        tabView.setCurrentTab(0);
+        tabView.setOnTabChangeListener(new UikitTabView.OnTabChangeListener() {
+            @Override
+            public void onTabChanged(int index) {
+                if (index == currentIndex) return;
+                currentIndex = index;
+                if (listener != null) listener.onTabChanged(index);
+            }
+        });
+        addView(tabView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
     }
 
     public void setCurrentTab(int index) {
-        if (index < 0 || index >= items.size()) return;
+        if (tabView == null) return;
+        if (index < 0) return;
         boolean changed = index != currentIndex;
         currentIndex = index;
-        applySelection();
+        tabView.setCurrentTab(index);
         if (changed && listener != null) listener.onTabChanged(index);
     }
 
@@ -79,23 +74,5 @@ public class WatchTabStrip extends LinearLayout {
 
     public void setOnTabChangedListener(OnTabChangedListener l) {
         listener = l;
-    }
-
-    private void applySelection() {
-        int accent = getContext().getResources().getColor(R.color.accent);
-        int onAccent = getContext().getResources().getColor(R.color.on_accent);
-        for (int i = 0; i < items.size(); i++) {
-            TextView tv = items.get(i);
-            if (i == currentIndex) {
-                GradientDrawable bg = new GradientDrawable();
-                bg.setCornerRadius(WatchUi.dp(getContext(), 11f));
-                bg.setColor(accent);
-                tv.setBackgroundDrawable(bg);
-                tv.setTextColor(onAccent);
-            } else {
-                tv.setBackgroundDrawable(null);
-                tv.setTextColor(WatchUi.textSecondary(getContext()));
-            }
-        }
     }
 }

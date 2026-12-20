@@ -201,7 +201,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
 
         listView = (AbsListView) findViewById(R.id.videos);
         WatchUi.applyListInsets(listView, 0, 0);
-        final ProgressBar loading = (ProgressBar) findViewById(R.id.loading);
+        final View loading = findViewById(R.id.loading);
         final LinearLayout noPopular = (LinearLayout) findViewById(R.id.no_popular);
         context = this;
 
@@ -415,7 +415,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                 public void onClick(View v) {
                     try {
                         AuthManager.getInstance().clearAccount();
-                        Toast.makeText(MainActivity.this, R.string.logged_out, Toast.LENGTH_SHORT).show();
+                        toast(R.string.logged_out);
                         authChannel = null;
                         authChannelLoaded = false;
                         authChannelLoading = false;
@@ -432,7 +432,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         if (loadingView != null) loadingView.setVisibility(View.VISIBLE);
                         new PopularTask().execute();
                     } catch (IllegalStateException e) {
-                        Toast.makeText(MainActivity.this, R.string.logout_failed, Toast.LENGTH_SHORT).show();
+                        toast(R.string.logout_failed);
                     }
                 }
             });
@@ -632,7 +632,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                 findViewById(R.id.loading).setVisibility(View.VISIBLE);
                 View emptyView = findViewById(R.id.empty_videos);
                 if (emptyView != null) emptyView.setVisibility(View.GONE);
-                Toast.makeText(this, R.string.confirm_exit, Toast.LENGTH_SHORT).show();
+                toast(R.string.confirm_exit);
                 new PopularTask().execute();
                 return true;
             } else if (viewingChannelId != null) {
@@ -1481,7 +1481,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
             if (loadingView != null) loadingView.setVisibility(View.GONE);
             TextView emptyView = (TextView) findViewById(R.id.empty_videos);
             if (result.error != null) {
-                Toast.makeText(MainActivity.this, getString(R.string.search_failed, result.error.getMessage()), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.search_failed, result.error.getMessage()));
                 if (emptyView != null) emptyView.setVisibility(View.GONE);
             } else if (result.videos != null) {
                 videos = result.videos;
@@ -1643,7 +1643,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                 return;
             }
             if (result.error != null) {
-                Toast.makeText(MainActivity.this, getString(R.string.subscriptions_failed, result.error.getMessage()), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.subscriptions_failed, result.error.getMessage()));
                 updateSubscriptionsUI();
             } else if (result.videos != null) {
                 subscriptionVideos = filterShorts(result.videos, config.isHideShortsSubscriptions());
@@ -1691,7 +1691,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
             View subLoading = findViewById(R.id.subscriptions_loading);
             if (subLoading != null) subLoading.setVisibility(View.GONE);
             if (result.error != null) {
-                Toast.makeText(MainActivity.this, getString(R.string.channel_videos_failed, result.error.getMessage()), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.channel_videos_failed, result.error.getMessage()));
                 viewingChannelId = null;
                 channelFeedVideos = null;
                 updateChannelStripSelection();

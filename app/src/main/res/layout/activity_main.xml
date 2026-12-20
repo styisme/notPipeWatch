@@ -30,7 +30,7 @@
                 android:choiceMode="none"
                 tools:listitem="@layout/item_video" />
 
-            <ProgressBar
+            <org.uikit.UikitLoadingView
                 android:id="@+id/loading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

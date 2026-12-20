@@ -60,6 +60,8 @@
 - **播放器设置**（移植自哔哩终端「设置 → 播放器」）：解码方式（硬解 / 软解）、显示方式（自动 / Texture / Surface）、音频 OpenSL ES、默认听视频、熄屏继续播放、循环播放、长按倍速、视频可缩放、缩放时可移动——写在播放器库自己的 `watchplayer` 偏好里，下次打开视频生效。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。
 - **播放页也吃同一套观感**：`player/` 以 `compileOnly` 依赖 `wear-uikit`，圆屏留白改走 `UikitUi.applyRoundPadding`（宿主没带库时自动退回旧的 3% 算法）、顶栏与底部控制条套 `UikitUi.getPillBackground` 胶囊底、表冠拨动给一次 `HAPTIC_LIGHT` 轻震；**界面缩放的档位随 `PlayerUi.setDensityDpi()` 传进播放器**，在 `attachBaseContext` 里重建 Context，设置页调 160/200/240/280 时播放页一起变。
+- **设置照哔哩终端拆成层级**：一级只列条目（右侧带当前值），点进去才是「外观与语言 / 播放器 / 取流与实例 / 代理」四个子页；选项用 UI 库的全屏选择器，输入用全屏输入页。
+- **浮层与控件统一走 UI 库**：顶栏菜单是 `UikitBottomSheet` 底部弹层、分页条是 `UikitTabView`、加载态是 `UikitLoadingView`、单选是 `UikitCompatRadioButton`、提示是 `UikitToast`、确认框是 `UikitUi.showConfirm`。
 - **圆屏优化交给 UI 库**：圆屏判定走 `wear-uikit` 的 `WearHardwareUtils.isRoundScreen`（手动设定 → `WindowInsets.isRound` → 宽高比兜底），留白走 `UikitUi.applyRoundPadding`（圆屏左右 24dp / 方屏 12dp，下巴留白再 +32dp）；设置里的圆屏开关会同步成库的 `SHAPE_ROUND` 与下巴留白。
 - **滚轮效果**：列表滚动时离中线越远越小越淡（1.0→0.75、1.0→0.3，与库 `UikitUi.applyWheelEffect` 同一组常量）；表冠每格一次轻震（`WearHardwareUtils.HAPTIC_LIGHT`，50ms 节流）；视频页的纵向滚动直接挂库的 `bindRotaryEncoder`。
 - **页面百分比留白**：在库给的基准之上再叠加，默认 0 即纯用库的数值。

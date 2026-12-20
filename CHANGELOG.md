@@ -4,6 +4,30 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.17.0dev] - 2026-12-20
+
+### Changed
+- **设置页照哔哩终端改成"一级菜单 + 子页"**：原来把语言、缩放、播放器、代理、实例、缓存二十多项塞在同一根滚动条里，手表上要滚很久才找得到。现在一级只列六项（外观与语言 / 播放器 / 取流与实例 / 代理 / 账号 / 清理缓存 / 关于），每项右侧直接显示当前值；点进去是子页。
+  - **外观与语言**（`AppearanceSettingsActivity`）：界面语言、界面缩放、横向留白、表冠灵敏度、圆屏模式。
+  - **播放器**（`PlayerSettingsActivity`）：解码方式、显示方式、OpenSL ES、默认听视频、熄屏继续、循环、长按 3×、可缩放、缩放时可移动，分「画面与解码 / 音频 / 手势」三组。
+  - **取流与实例**（`StreamSettingsActivity`）：画质、流式播放、外置播放器、转码、异步初始化、全屏横屏、短视频过滤与阈值、实例更新与五个后端的实例清单。
+  - **代理**（`ProxySettingsActivity`）：开关 + 服务器 + 端口，改完即生效。
+  - 选项不再用 Spinner，改走 UI 库的全屏选择器（`UikitPickerActivity`）；输入项走 `UikitFullInputActivity`。
+- **全站浮层换成 UI 库**：顶栏菜单由自绘浮层（`WatchMenuView`）改为 `UikitBottomSheet` 底部弹层，条目是 `UikitListItem`；所有调用点签名不变。
+- **分页条换成 UI 库**：`WatchTabStrip` 内部委托 `UikitTabView`（视频页三页、频道页两页自动跟着变），选中态、触感与动画跟设置页一致。
+- **加载态换成 UI 库**：主页、视频页、频道页、登录页里的 `ProgressBar` 全部换成 `UikitLoadingView`。
+- **提示统一走 `UikitToast`**：五个页面的 53 处 `Toast.makeText(...).show()` 全部换成本工程的 `toast(...)`。
+- **确认框换成 `UikitUi.showConfirm`**：离线缓存删除单条/全部、清理视频缓存。
+- **登录页单选换成 `UikitCompatRadioButton`**。
+
+### Added
+- `WatchActivity` 新增 `toast(CharSequence)` / `toast(int)` / `haptic()` 三个便捷方法。
+- 新增 29 条设置文案，五套资源（默认 / 简中 / 繁中 / 西 / 俄）齐全。
+
+### Notes
+- 版本 `0.16.0dev` → `0.17.0dev`，`versionCode 1600` → `1700`。
+- 仍未做真机验证；设置项与旧版一一对应，只是换了入口与控件，保存逻辑没动。
+
 ## [0.16.0dev] - 2026-12-20
 
 ### Added

@@ -82,7 +82,7 @@ public class VideoActivity extends WatchActivity {
     ImageView thumbnail, channelThumbnail, play;
     VideoView videoView;
     View relatedList, commentsList;
-    ProgressBar relatedLoading, commentsLoading;
+    View relatedLoading, commentsLoading;
     ScrollView scrollView;
     View tabsScrollView;
 
@@ -437,7 +437,7 @@ public class VideoActivity extends WatchActivity {
         if (!"360".equals(quality)) {
             if (video.length > 3600) {
                 quality = "360";
-                Toast.makeText(context, R.string.long_360, Toast.LENGTH_LONG).show();
+                toast(R.string.long_360);
             }
         }
 
@@ -907,7 +907,7 @@ public class VideoActivity extends WatchActivity {
                         // Error code indicates unsupported format
                         if (what == 1 && extra == -2147483648) {
                             resetVideo(); restoreVideoUI();
-                            Toast.makeText(context, R.string.unsupported_format, Toast.LENGTH_LONG).show();
+                            toast(R.string.unsupported_format);
                             return;
                         }
 
@@ -996,7 +996,7 @@ public class VideoActivity extends WatchActivity {
                             resolveStreamTask.execute(videoId);
                         } else {
                             restoreVideoUI();
-                            Toast.makeText(context, R.string.stream_failed_retries, Toast.LENGTH_SHORT).show();
+                            toast(R.string.stream_failed_retries);
                         }
                     }
                 });
@@ -1369,8 +1369,8 @@ public class VideoActivity extends WatchActivity {
         play = (ImageView) findViewById(R.id.play);
         relatedList = findViewById(R.id.related_list);
         commentsList = findViewById(R.id.comments_list);
-        relatedLoading = (ProgressBar) findViewById(R.id.related_loading);
-        commentsLoading = (ProgressBar) findViewById(R.id.comments_loading);
+        relatedLoading = findViewById(R.id.related_loading);
+        commentsLoading = findViewById(R.id.comments_loading);
         scrollView = (ScrollView) findViewById(R.id.scroll_view);
         tabsScrollView = findViewById(R.id.tabs_scroll_view);
 
@@ -1447,7 +1447,7 @@ public class VideoActivity extends WatchActivity {
             startActivityForResult(intent, REQUEST_WATCH_PLAYER);
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(context, R.string.fetch_video_url_failed, Toast.LENGTH_SHORT).show();
+            toast(R.string.fetch_video_url_failed);
         }
     }
 
@@ -1459,19 +1459,19 @@ public class VideoActivity extends WatchActivity {
      */
     private void cacheOffline() {
         if (video == null || videoId == null || videoId.length() == 0) {
-            Toast.makeText(this, R.string.offline_failed, Toast.LENGTH_SHORT).show();
+            toast(R.string.offline_failed);
             return;
         }
         if (OfflineCache.isRunning(videoId)) {
-            Toast.makeText(this, getString(R.string.offline_saving, "…"), Toast.LENGTH_SHORT).show();
+            toast(getString(R.string.offline_saving, "…"));
             return;
         }
         if (OfflineCache.has(this, videoId)) {
-            Toast.makeText(this, R.string.offline_already, Toast.LENGTH_SHORT).show();
+            toast(R.string.offline_already);
             return;
         }
         if (!OfflineCache.hasFreeSpace(this, 0L)) {
-            Toast.makeText(this, R.string.offline_no_space, Toast.LENGTH_SHORT).show();
+            toast(R.string.offline_no_space);
             return;
         }
 
@@ -1513,9 +1513,7 @@ public class VideoActivity extends WatchActivity {
                     @Override
                     public void run() {
                         if (progressView != null) progressView.setVisibility(View.GONE);
-                        Toast.makeText(VideoActivity.this,
-                                success ? R.string.offline_saved : R.string.offline_failed,
-                                Toast.LENGTH_SHORT).show();
+                        toast(success ? R.string.offline_saved : R.string.offline_failed);
                     }
                 });
             }
@@ -1922,7 +1920,7 @@ public class VideoActivity extends WatchActivity {
                             resolveStreamTask.execute(videoId);
                         } else {
                             restoreVideoUI();
-                            Toast.makeText(context, R.string.stream_timeout_retries, Toast.LENGTH_SHORT).show();
+                            toast(R.string.stream_timeout_retries);
                         }
                     }
                 });
@@ -2273,7 +2271,7 @@ public class VideoActivity extends WatchActivity {
         android.text.ClipboardManager clipboard = (android.text.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
             clipboard.setText(url);
-            Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show();
+            toast(R.string.link_copied);
         }
     }
 
@@ -2294,7 +2292,7 @@ public class VideoActivity extends WatchActivity {
      */
     private void showDownloadOptionsDialog() {
         if (video == null) {
-            Toast.makeText(context, R.string.wait_for_load, Toast.LENGTH_SHORT).show();
+            toast(R.string.wait_for_load);
             return;
         }
 
@@ -2459,7 +2457,7 @@ public class VideoActivity extends WatchActivity {
             public void onClick(View v) {
                 String path = folderEdit.getText().toString().trim();
                 if (path.length() == 0 || !path.startsWith("/")) {
-                    Toast.makeText(context, R.string.invalid_path, Toast.LENGTH_SHORT).show();
+                    toast(R.string.invalid_path);
                     return;
                 }
                 if (!path.equals(config.getDownloadFolder())) {
@@ -2506,7 +2504,7 @@ public class VideoActivity extends WatchActivity {
 
     private void startVideoDownload(String quality, VideoStream pinnedInstance) {
         if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-            Toast.makeText(context, R.string.sd_card, Toast.LENGTH_LONG).show();
+            toast(R.string.sd_card);
             return;
         }
         userDownloadTask = new UserDownloadTask(quality, pinnedInstance);
@@ -2690,21 +2688,21 @@ public class VideoActivity extends WatchActivity {
             }
 
             if (isNoSpaceError) {
-                Toast.makeText(context, R.string.sd_card_space, Toast.LENGTH_LONG).show();
+                toast(R.string.sd_card_space);
                 return;
             }
 
             if (resultFile != null && resultFile.exists()) {
-                Toast.makeText(context, getString(R.string.download_complete, resultFile.getName()), Toast.LENGTH_LONG).show();
+                toast(getString(R.string.download_complete, resultFile.getName()));
                 // Notify system media scanner so the video appears in the Gallery/Videos app
                 try {
                     sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(resultFile)));
                 } catch (Exception ignored) {}
             } else {
                 if (errorMessage != null && errorMessage.length() > 0) {
-                    Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show();
+                    toast(errorMessage);
                 } else {
-                    Toast.makeText(context, R.string.download_failed, Toast.LENGTH_SHORT).show();
+                    toast(R.string.download_failed);
                 }
             }
         }
@@ -2723,12 +2721,12 @@ public class VideoActivity extends WatchActivity {
      */
     private void showQualityDialog() {
         if (video == null) {
-            Toast.makeText(context, R.string.wait_for_load, Toast.LENGTH_SHORT).show();
+            toast(R.string.wait_for_load);
             return;
         }
 
         if (video.length > 3600) {
-            Toast.makeText(context, R.string.long_360, Toast.LENGTH_LONG).show();
+            toast(R.string.long_360);
             return;
         }
 
@@ -2864,9 +2862,9 @@ public class VideoActivity extends WatchActivity {
             if (fetchedVideo == null) {
                 findViewById(R.id.loading).setVisibility(View.GONE);
                 if (contentUnavailable) {
-                    Toast.makeText(context, R.string.content_unavailable, Toast.LENGTH_SHORT).show();
+                    toast(R.string.content_unavailable);
                 } else {
-                    Toast.makeText(context, R.string.metadata_fail, Toast.LENGTH_SHORT).show();
+                    toast(R.string.metadata_fail);
                 }
                 return;
             }
@@ -3012,9 +3010,9 @@ public class VideoActivity extends WatchActivity {
                     if (targetInstance != null) {
                         Manager.getInstance().removeDeadInstance(targetInstance);
                     }
-                    Toast.makeText(context, R.string.all_instances_failed, Toast.LENGTH_SHORT).show();
+                    toast(R.string.all_instances_failed);
                 } else {
-                    Toast.makeText(context, R.string.no_quality, Toast.LENGTH_SHORT).show();
+                    toast(R.string.no_quality);
                     /*resolvedQuality = "360";*/ videoBufferTimeout = 60000;
                     if (video != null && video.videoUrl != null && video.videoUrl.length() > 0) {
                         isUsingMetadataUrl = true;
@@ -3034,12 +3032,12 @@ public class VideoActivity extends WatchActivity {
                 updatePlaybackViaText(videoStream != null ? videoStream.getHost() : api.getHost());
 
                 if (errorMessage != null) {
-                    Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show();
+                    toast(errorMessage);
                 } else if (targetInstance != null) {
                     Manager.getInstance().removeDeadInstance(targetInstance);
-                    Toast.makeText(context, R.string.instance_connect_failed, Toast.LENGTH_SHORT).show();
+                    toast(R.string.instance_connect_failed);
                 } else {
-                    Toast.makeText(context, R.string.fetch_video_url_failed, Toast.LENGTH_SHORT).show();
+                    toast(R.string.fetch_video_url_failed);
                 }
             }
         }
@@ -3215,11 +3213,11 @@ public class VideoActivity extends WatchActivity {
 
             if (storageUnavailable) {
                 resetVideo(); restoreVideoUI();
-                Toast.makeText(context, R.string.storage_unavailable, Toast.LENGTH_LONG).show();
+                toast(R.string.storage_unavailable);
                 return;
             } else if (noSpaceError) {
                 resetVideo(); restoreVideoUI();
-                Toast.makeText(context, R.string.storage_space, Toast.LENGTH_LONG).show();
+                toast(R.string.storage_space);
                 return;
             }
 
@@ -3248,7 +3246,7 @@ public class VideoActivity extends WatchActivity {
                     resolveStreamTask.execute(videoId);
                 } else {
                     restoreVideoUI();
-                    Toast.makeText(context, R.string.download_failed_retries, Toast.LENGTH_SHORT).show();
+                    toast(R.string.download_failed_retries);
                 }
             }
         }
@@ -3441,7 +3439,7 @@ public class VideoActivity extends WatchActivity {
                 updateLikeDislikeUI();
                 updateLikeCountUI();
             } else if (success != null) {
-                Toast.makeText(context, R.string.rating_failed, Toast.LENGTH_SHORT).show();
+                toast(R.string.rating_failed);
             }
             setRatingButtonsEnabled(true);
         }
@@ -3525,7 +3523,7 @@ public class VideoActivity extends WatchActivity {
                 isSubscribedState = targetSubscribe;
                 updateSubscribeUI();
             } else if (success != null) {
-                Toast.makeText(context, R.string.subscription_failed, Toast.LENGTH_SHORT).show();
+                toast(R.string.subscription_failed);
             }
             if (subscribeButton != null) subscribeButton.setEnabled(true);
         }

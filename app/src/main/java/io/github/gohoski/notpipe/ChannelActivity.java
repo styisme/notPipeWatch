@@ -343,7 +343,7 @@ public class ChannelActivity extends WatchActivity {
             if (fetched == null) {
                 findViewById(R.id.loading).setVisibility(View.GONE);
                 if (contentUnavailable) {
-                    Toast.makeText(context, R.string.content_unavailable, Toast.LENGTH_SHORT).show();
+                    toast(R.string.content_unavailable);
                 }
                 return;
             }

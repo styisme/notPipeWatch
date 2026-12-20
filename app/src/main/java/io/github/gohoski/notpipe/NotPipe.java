@@ -37,6 +37,37 @@ public class NotPipe extends Application {
         if (NotPipe.SDK < 9) {
             System.setProperty("http.keepAlive", "false");
         }
+        installCrashLog();
+    }
+
+    /**
+     * 未捕获异常的兜底：把堆栈写到 {@code files/last_crash.txt}，再交回系统默认处理。
+     *
+     * <p>手表上不方便连 logcat，闪退之后把这份文件拿出来就能定位是哪一步崩的。
+     * 这里只写文件，不吞异常、不改变崩溃行为。
+     */
+    private void installCrashLog() {
+        final Thread.UncaughtExceptionHandler fallback = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread thread, Throwable error) {
+                try {
+                    java.io.File dir = getFilesDir();
+                    java.io.File out = new java.io.File(dir, "last_crash.txt");
+                    java.io.PrintWriter writer = new java.io.PrintWriter(
+                            new java.io.OutputStreamWriter(
+                                    new java.io.FileOutputStream(out, false), "UTF-8"));
+                    writer.println("time=" + new java.util.Date().toString());
+                    writer.println("app=" + BuildConfig.VERSION_NAME);
+                    writer.println("sdk=" + Build.VERSION.SDK_INT + " device=" + Build.MODEL);
+                    error.printStackTrace(writer);
+                    writer.flush();
+                    writer.close();
+                } catch (Throwable ignored) {
+                }
+                if (fallback != null) fallback.uncaughtException(thread, error);
+            }
+        });
     }
 
     public static Context getAppContext() {

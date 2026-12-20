@@ -30,7 +30,7 @@
                 android:choiceMode="none"
                 tools:listitem="@layout/item_video" />
 
-            <org.uikit.UikitLoadingView
+            <io.github.gohoski.notpipe.ui.watch.WatchLoading
                 android:id="@+id/loading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

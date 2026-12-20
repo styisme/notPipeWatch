@@ -4,6 +4,16 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.17.1dev] - 2026-12-20
+
+### Fixed
+- **一打开就闪退**：`0.17.0dev` 把布局里的加载圈直接写成了 `org.uikit.UikitLoadingView`，而这个类只有 `(Context)` 一个构造，`LayoutInflater` 找不到 `(Context, AttributeSet)` 会抛 `InflateException`，主页布局一膨胀就崩。新增 `WatchLoading`（继承它并补上两参/三参构造）作为布局用的壳，四个页面的加载圈改用它。
+- **加崩溃日志**：`NotPipe` 装了未捕获异常兜底，堆栈写到 `files/last_crash.txt`（含版本、SDK、机型），闪退后取这个文件就能定位；不吞异常、不改崩溃行为。
+- **release 包补 uikit 的混淆白名单**：布局里的 uikit 控件是反射按类名创建的，`-keep class org.uikit.**` 缺了会在混淆后被裁掉，表现同样是进页面即崩。
+
+### Notes
+- 版本 `0.17.0dev` → `0.17.1dev`，`versionCode 1700` → `1701`（只修崩溃，不动功能与设置项）。
+
 ## [0.17.0dev] - 2026-12-20
 
 ### Changed

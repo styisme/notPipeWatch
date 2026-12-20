@@ -12,7 +12,7 @@
     android:layout_height="fill_parent"
     android:background="@color/bg">
 
-    <org.uikit.UikitLoadingView
+    <io.github.gohoski.notpipe.ui.watch.WatchLoading
         android:id="@+id/loading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -110,7 +110,7 @@
                                     android:orientation="vertical"
                                     android:visibility="gone">
 
-                                    <org.uikit.UikitLoadingView
+                                    <io.github.gohoski.notpipe.ui.watch.WatchLoading
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="center" />
@@ -323,7 +323,7 @@
                             android:paddingRight="@dimen/page_padding_horizontal"
                             android:paddingBottom="12dp">
 
-                            <org.uikit.UikitLoadingView
+                            <io.github.gohoski.notpipe.ui.watch.WatchLoading
                                 android:id="@+id/comments_loading"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -368,7 +368,7 @@
                             android:paddingRight="@dimen/page_padding_horizontal"
                             android:paddingBottom="12dp">
 
-                            <org.uikit.UikitLoadingView
+                            <io.github.gohoski.notpipe.ui.watch.WatchLoading
                                 android:id="@+id/related_loading"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"

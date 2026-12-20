@@ -246,4 +246,22 @@
     <string name="offline_delete_all">Удалить всё</string>
     <string name="offline_delete_all_confirm">Удалить все сохранённые видео (%1$d)?</string>
     <string name="listen_audio">Только звук</string>
+
+    <!-- Настройки плеера -->
+    <string name="player_section">Плеер</string>
+    <string name="player_decode">Декодирование</string>
+    <string name="player_decode_hw">Аппаратное</string>
+    <string name="player_decode_sw">Программное</string>
+    <string name="player_display">Поверхность видео</string>
+    <string name="player_display_auto">Авто</string>
+    <string name="player_display_texture">Texture</string>
+    <string name="player_display_surface">Surface</string>
+    <string name="player_audio_codec">Вывод OpenSL ES</string>
+    <string name="player_audio_only">Открывать только звук</string>
+    <string name="player_background">Играть при выключенном экране</string>
+    <string name="player_loop">Повтор</string>
+    <string name="player_long_click">Долгое нажатие: 3×</string>
+    <string name="player_scale">Масштаб видео жестом</string>
+    <string name="player_double_move">Двигать видео при масштабе</string>
+    <string name="player_restart_hint">Применится к следующему видео.</string>
 </resources>

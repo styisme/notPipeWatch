@@ -25,6 +25,7 @@ import io.github.gohoski.notpipe.util.InstancesUpdater;
 import io.github.gohoski.notpipe.util.LegacyTask;
 import io.github.gohoski.notpipe.watch.WatchLocale;
 import io.github.gohoski.notpipe.watch.WatchPrefs;
+import io.github.gohoski.watchplayer.PlayerPrefs;
 
 /**
  * Settings activity for managing API instances and app settings.
@@ -206,6 +207,7 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
 
         setupLanguageSection();
         setupWatchUiSection();
+        setupPlayerSection();
     }
 
     /**
@@ -340,6 +342,110 @@ public class SettingsActivity extends WatchActivity implements InstancesUpdater.
                 org.uikit.UikitConfig.setChinPaddingEnabled(context, isChecked);
                 Toast.makeText(context, R.string.watch_ui_restart, Toast.LENGTH_SHORT).show();
             });
+        }
+    }
+
+    /**
+     * 播放器分区：照哔哩终端「设置 → 播放器」搬过来的那几项，写到播放器库自己的偏好里
+     * （{@code watchplayer} 这个 SharedPreferences），播放页下次打开就按新设置走。
+     */
+    private void setupPlayerSection() {
+        final Spinner decodeSpinner = (Spinner) findViewById(R.id.player_decode_spinner);
+        final Spinner displaySpinner = (Spinner) findViewById(R.id.player_display_spinner);
+        final CheckBox audioCodecChk = (CheckBox) findViewById(R.id.player_audio_codec_chk);
+        final CheckBox audioOnlyChk = (CheckBox) findViewById(R.id.player_audio_only_chk);
+        final CheckBox backgroundChk = (CheckBox) findViewById(R.id.player_background_chk);
+        final CheckBox loopChk = (CheckBox) findViewById(R.id.player_loop_chk);
+        final CheckBox longClickChk = (CheckBox) findViewById(R.id.player_long_click_chk);
+        final CheckBox scaleChk = (CheckBox) findViewById(R.id.player_scale_chk);
+        final CheckBox doubleMoveChk = (CheckBox) findViewById(R.id.player_double_move_chk);
+
+        // 解码方式：0=硬件（MediaCodec），1=软件（FFmpeg）
+        if (decodeSpinner != null) {
+            String[] labels = new String[] {
+                    getString(R.string.player_decode_hw), getString(R.string.player_decode_sw)
+            };
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(context,
+                    android.R.layout.simple_spinner_item, labels);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            decodeSpinner.setAdapter(adapter);
+            decodeSpinner.setSelection(PlayerPrefs.isHardwareDecode(context) ? 0 : 1, false);
+            decodeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    PlayerPrefs.setHardwareDecode(context, position == 0);
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        // 显示方式：自动 / 强制 Texture / 强制 Surface
+        if (displaySpinner != null) {
+            final String[] modes = new String[] {
+                    PlayerPrefs.DISPLAY_AUTO, PlayerPrefs.DISPLAY_TEXTURE, PlayerPrefs.DISPLAY_SURFACE
+            };
+            String[] labels = new String[] {
+                    getString(R.string.player_display_auto),
+                    getString(R.string.player_display_texture),
+                    getString(R.string.player_display_surface)
+            };
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(context,
+                    android.R.layout.simple_spinner_item, labels);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            displaySpinner.setAdapter(adapter);
+            String current = PlayerPrefs.getDisplayMode(context);
+            int idx = 0;
+            for (int i = 0; i < modes.length; i++) if (modes[i].equals(current)) idx = i;
+            displaySpinner.setSelection(idx, false);
+            displaySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    PlayerPrefs.setDisplayMode(context, modes[position]);
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        if (audioCodecChk != null) {
+            audioCodecChk.setChecked(PlayerPrefs.isAudioCodecEnabled(context));
+            audioCodecChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setAudioCodecEnabled(context, isChecked));
+        }
+        if (audioOnlyChk != null) {
+            audioOnlyChk.setChecked(PlayerPrefs.isAudioOnlyDefault(context));
+            audioOnlyChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setAudioOnlyDefault(context, isChecked));
+        }
+        if (backgroundChk != null) {
+            backgroundChk.setChecked(PlayerPrefs.isBackgroundPlay(context));
+            backgroundChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setBackgroundPlay(context, isChecked));
+        }
+        if (loopChk != null) {
+            loopChk.setChecked(PlayerPrefs.isLoopEnabled(context));
+            loopChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setLoopEnabled(context, isChecked));
+        }
+        if (longClickChk != null) {
+            longClickChk.setChecked(PlayerPrefs.isLongClickSpeed(context));
+            longClickChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setLongClickSpeed(context, isChecked));
+        }
+        if (scaleChk != null) {
+            scaleChk.setChecked(PlayerPrefs.isScaleEnabled(context));
+            scaleChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setScaleEnabled(context, isChecked));
+        }
+        if (doubleMoveChk != null) {
+            doubleMoveChk.setChecked(PlayerPrefs.isDoubleMoveEnabled(context));
+            doubleMoveChk.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    PlayerPrefs.setDoubleMoveEnabled(context, isChecked));
         }
     }
 

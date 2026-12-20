@@ -115,6 +115,15 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
     private String video_url;
     private boolean isPlaying, isPrepared, isSeeking, loop_enabled = false;
+
+    // 下面几项来自 PlayerPrefs（移植自哔哩终端「设置 → 播放器」），进页面时读一次
+    private boolean hardwareDecode = true;
+    private boolean audioCodec = false;
+    private boolean longClickSpeed = true;
+    private boolean scaleEnabled = true;
+    private boolean doubleMoveEnabled = true;
+    private boolean backgroundPlay = false;
+    private String displayMode = PlayerPrefs.DISPLAY_AUTO;
     private boolean gesture_moved, gesture_scaled, gesture_click_disabled;
     private boolean onLongClick = false;
 
@@ -155,8 +164,19 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 只有正常播放才强制亮屏；听视频要允许熄屏
-        audioOnly = getIntent().getBooleanExtra(EXTRA_AUDIO_ONLY, false);
+        // 播放器设置（移植自哔哩终端）：进页面读一次，本页所有行为都按它走
+        hardwareDecode = PlayerPrefs.isHardwareDecode(this);
+        audioCodec = PlayerPrefs.isAudioCodecEnabled(this);
+        displayMode = PlayerPrefs.getDisplayMode(this);
+        longClickSpeed = PlayerPrefs.isLongClickSpeed(this);
+        scaleEnabled = PlayerPrefs.isScaleEnabled(this);
+        doubleMoveEnabled = PlayerPrefs.isDoubleMoveEnabled(this);
+        backgroundPlay = PlayerPrefs.isBackgroundPlay(this);
+        loop_enabled = PlayerPrefs.isLoopEnabled(this);
+
+        // 听视频：调用方显式指定优先，否则跟随设置里的默认值
+        audioOnly = getIntent().getBooleanExtra(EXTRA_AUDIO_ONLY, false)
+                || PlayerPrefs.isAudioOnlyDefault(this);
         if (!audioOnly) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
@@ -182,6 +202,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         setVideoGestures();
         hideSystemUi();
         if (audioOnly) applyAudioOnly(title);
+        else if (backgroundPlay) acquirePartialWakeLock();
 
         if (!sLibsLoaded) {
             IjkMediaPlayer.loadLibrariesOnce(null);
@@ -233,10 +254,15 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         if (audio_title != null) audio_title.setText(title == null ? "" : title);
         if (audio_time != null) audio_time.setText(formatTime(startPosition) + " / --:--");
 
+        acquirePartialWakeLock();
+    }
+
+    /** 拿一把部分唤醒锁：熄屏后 CPU 还要继续喂数据给解码器。 */
+    private void acquirePartialWakeLock() {
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
-                audioWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "notpipe:audio");
+                audioWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "notpipe:playback");
                 audioWakeLock.setReferenceCounted(false);
                 audioWakeLock.acquire();
             }
@@ -258,8 +284,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     @Override
     protected void onPause() {
         super.onPause();
-        // 听视频不进后台就停：熄屏、切走都继续放，这是这个模式的全部意义
-        if (!audioOnly && isPrepared && isPlaying) playerPause();
+        // 听视频、或设置里开了"熄屏继续播放"：不进后台就停，熄屏/切走都继续放
+        if (!audioOnly && !backgroundPlay && isPrepared && isPlaying) playerPause();
     }
 
     @Override
@@ -309,9 +335,17 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         // ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删），
         // 另外补了 UA：缺 UA 时多数 CDN 直接 403，这也是"点了就报无法播放"的常见原因。
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "user_agent", HTTP_UA);
-        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec", 1);
-        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_loop_filter", 48);
-        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "opensles", 0);
+        if (audioOnly) {
+            // 听视频：直接关掉视频轨，省掉整条解码链（BiliClient 同样这么干）
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "vn", 1);
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_frame", 48);
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_loop_filter", 48);
+        } else {
+            // 解码方式：硬件（MediaCodec）还是软件（FFmpeg）
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec", hardwareDecode ? 1 : 0);
+            ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_loop_filter", 48);
+        }
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "opensles", audioCodec ? 1 : 0);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-rotate", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-handle-resolution-change", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", 4);
@@ -324,9 +358,12 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "packet-buffering", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", 15 * 1024 * 1024);
 
-        // Texture 还是 Surface：BiliClient 里是"设置项 + SDK<26 默认 Texture"，
-        // 手表这边统一按 SDK 版本走，省掉一个设置项。
-        boolean useTexture = Build.VERSION.SDK_INT < 26;
+        // Texture 还是 Surface：和 BiliClient 一样给个设置项，默认按 SDK 版本自动选
+        // （SDK<26 用 Texture，其余 Surface）。
+        boolean useTexture;
+        if (PlayerPrefs.DISPLAY_TEXTURE.equals(displayMode)) useTexture = true;
+        else if (PlayerPrefs.DISPLAY_SURFACE.equals(displayMode)) useTexture = false;
+        else useTexture = Build.VERSION.SDK_INT < 26;
 
         if (useTexture) {
             textureView = new TextureView(this);
@@ -896,7 +933,8 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             boolean singleTouch = pointerCount == 1;
             boolean doubleTouch = pointerCount == 2;
 
-            scaleGestureDetector.onTouchEvent(event);
+            // 设置里关了"视频可缩放"就不把事件交给缩放识别器
+            if (scaleEnabled) scaleGestureDetector.onTouchEvent(event);
             boolean gesture_scaling = scaleGestureListener.scaling;
             if (!gesture_scaled && gesture_scaling) gesture_scaled = true;
 
@@ -905,7 +943,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                     if (singleTouch) {
                         if (gesture_scaling) {
                             videoMoveBy(0, 0); // 防止单指缩放出框
-                        } else if (!gesture_scaled) {
+                        } else if (!gesture_scaled && scaleEnabled && doubleMoveEnabled) {
                             float currentX = event.getX(0);
                             float currentY = event.getY(0);
                             float deltaX = currentX - previousX;
@@ -917,7 +955,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                             }
                         }
                     }
-                    if (doubleTouch) {
+                    if (doubleTouch && scaleEnabled && doubleMoveEnabled) {
                         float currentX = (event.getX(0) + event.getX(1)) / 2;
                         float currentY = (event.getY(0) + event.getY(1)) / 2;
                         float deltaX = currentX - previousX;
@@ -979,6 +1017,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         });
 
         layout_control.setOnLongClickListener(view -> {
+            if (!longClickSpeed) return false;
             if (isPlaying) {
                 if (!onLongClick && !gesture_click_disabled) {
                     hidecon.run();

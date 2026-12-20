@@ -235,4 +235,22 @@
     <string name="offline_delete_all">Delete all</string>
     <string name="offline_delete_all_confirm">Delete all %1$d cached videos?</string>
     <string name="listen_audio">Listen only (audio)</string>
+
+    <!-- 播放器设置（移植自哔哩终端） -->
+    <string name="player_section">Player</string>
+    <string name="player_decode">Decoding</string>
+    <string name="player_decode_hw">Hardware</string>
+    <string name="player_decode_sw">Software</string>
+    <string name="player_display">Video surface</string>
+    <string name="player_display_auto">Auto</string>
+    <string name="player_display_texture">Texture</string>
+    <string name="player_display_surface">Surface</string>
+    <string name="player_audio_codec">OpenSL ES audio output</string>
+    <string name="player_audio_only">Open as audio only</string>
+    <string name="player_background">Keep playing when screen off</string>
+    <string name="player_loop">Loop playback</string>
+    <string name="player_long_click">Long-press for 3×</string>
+    <string name="player_scale">Pinch to scale video</string>
+    <string name="player_double_move">Move video while scaled</string>
+    <string name="player_restart_hint">Takes effect on the next video.</string>
 </resources>

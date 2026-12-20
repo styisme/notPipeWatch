@@ -225,4 +225,22 @@
     <string name="offline_delete_all">全部刪除</string>
     <string name="offline_delete_all_confirm">刪掉全部 %1$d 筆快取？</string>
     <string name="listen_audio">聽影片</string>
+
+    <!-- 播放器設定（移植自嗶哩終端） -->
+    <string name="player_section">播放器</string>
+    <string name="player_decode">解碼方式</string>
+    <string name="player_decode_hw">硬解</string>
+    <string name="player_decode_sw">軟解</string>
+    <string name="player_display">顯示方式</string>
+    <string name="player_display_auto">自動</string>
+    <string name="player_display_texture">Texture</string>
+    <string name="player_display_surface">Surface</string>
+    <string name="player_audio_codec">音訊 OpenSL ES 輸出</string>
+    <string name="player_audio_only">預設聽影片</string>
+    <string name="player_background">螢幕熄滅後繼續播放</string>
+    <string name="player_loop">循環播放</string>
+    <string name="player_long_click">長按倍速</string>
+    <string name="player_scale">影片可縮放</string>
+    <string name="player_double_move">縮放時可移動</string>
+    <string name="player_restart_hint">下一支影片開始時生效。</string>
 </resources>

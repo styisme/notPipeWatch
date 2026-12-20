@@ -159,4 +159,22 @@
     <string name="offline_delete_all">Borrar todo</string>
     <string name="offline_delete_all_confirm">¿Borrar los %1$d videos guardados?</string>
     <string name="listen_audio">Solo audio</string>
+
+    <!-- Ajustes del reproductor -->
+    <string name="player_section">Reproductor</string>
+    <string name="player_decode">Decodificación</string>
+    <string name="player_decode_hw">Por hardware</string>
+    <string name="player_decode_sw">Por software</string>
+    <string name="player_display">Superficie de vídeo</string>
+    <string name="player_display_auto">Automática</string>
+    <string name="player_display_texture">Texture</string>
+    <string name="player_display_surface">Surface</string>
+    <string name="player_audio_codec">Salida OpenSL ES</string>
+    <string name="player_audio_only">Abrir solo con audio</string>
+    <string name="player_background">Seguir con la pantalla apagada</string>
+    <string name="player_loop">Reproducción en bucle</string>
+    <string name="player_long_click">Mantener pulsado: 3×</string>
+    <string name="player_scale">Escalar el vídeo con dos dedos</string>
+    <string name="player_double_move">Mover el vídeo al escalarlo</string>
+    <string name="player_restart_hint">Se aplica al siguiente vídeo.</string>
 </resources>

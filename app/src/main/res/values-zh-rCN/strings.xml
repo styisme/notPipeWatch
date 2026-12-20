@@ -225,4 +225,22 @@
     <string name="offline_delete_all">全部删除</string>
     <string name="offline_delete_all_confirm">删掉全部 %1$d 条缓存？</string>
     <string name="listen_audio">听视频</string>
+
+    <!-- 播放器设置（移植自哔哩终端） -->
+    <string name="player_section">播放器</string>
+    <string name="player_decode">解码方式</string>
+    <string name="player_decode_hw">硬解</string>
+    <string name="player_decode_sw">软解</string>
+    <string name="player_display">显示方式</string>
+    <string name="player_display_auto">自动</string>
+    <string name="player_display_texture">Texture</string>
+    <string name="player_display_surface">Surface</string>
+    <string name="player_audio_codec">音频 OpenSL ES 输出</string>
+    <string name="player_audio_only">默认听视频</string>
+    <string name="player_background">熄屏继续播放</string>
+    <string name="player_loop">循环播放</string>
+    <string name="player_long_click">长按倍速</string>
+    <string name="player_scale">视频可缩放</string>
+    <string name="player_double_move">缩放时可移动</string>
+    <string name="player_restart_hint">下一支视频开始时生效。</string>
 </resources>

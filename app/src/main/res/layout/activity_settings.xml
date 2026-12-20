@@ -122,6 +122,115 @@
                     android:textSize="@dimen/text_caption" />
             </LinearLayout>
 
+            <!-- 播放器：移植自哔哩终端「设置 → 播放器」，只保留手表版播放器真正会读的几项 -->
+            <TextView
+                style="@style/Watch.Section"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/player_section" />
+
+            <LinearLayout
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/watch_card"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <LinearLayout
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/player_decode"
+                        android:textSize="@dimen/text_body" />
+
+                    <Spinner
+                        android:id="@+id/player_decode_spinner"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/player_display"
+                        android:textSize="@dimen/text_body" />
+
+                    <Spinner
+                        android:id="@+id/player_display_spinner"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/player_audio_codec_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_audio_codec"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_audio_only_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_audio_only"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_background_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_background"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_loop_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_loop"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_long_click_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_long_click"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_scale_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_scale"
+                    android:textSize="@dimen/text_caption" />
+
+                <CheckBox
+                    android:id="@+id/player_double_move_chk"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_double_move"
+                    android:textSize="@dimen/text_caption" />
+
+                <TextView
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/player_restart_hint"
+                    android:textSize="@dimen/text_caption"
+                    android:textColor="@android:color/darker_gray" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"

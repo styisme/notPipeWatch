@@ -33,8 +33,14 @@ android {
     }
 }
 
-// 单模块内含 ijk 的 Java 层（tv.danmaku.ijk.media.player），原生库走 jniLibs，无外部依赖
+/*
+ * 依赖
+ * - ijk 的 Java 层（tv.danmaku.ijk.media.player）直接放在模块里，原生库走 jniLibs，无外部依赖
+ * - wear-uikit 用 compileOnly：只要宿主（notPipeWatch）已经带了 UI 库，播放器就能借它做圆屏留白、
+ *   胶囊底、触感反馈；宿主没带时这些美化调用会被 try/catch 跳过，不会崩
+ */
 dependencies {
+    compileOnly 'com.github.styisme:wear-uikit:v1.7.1'
 }
 
 /*

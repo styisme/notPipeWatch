@@ -4,6 +4,25 @@
 
 > **关于溯源**：界面按哔哩终端（BiliClient）那套手表范式自行实现；**播放器 `player/` 自 v0.11.0dev 起改为 BiliClient 播放器的直接移植**（GPL-3.0），因此整个应用按 GPL-3.0 分发。业务来自 notPipe（WTFPL）的取流，JSON 来自 `cc.nnproject.json`（MIT）。版本号从 `v0.6.0dev` 起算——接续 notPipe 官方 `0.5.0dev` 之后的改动，`dev` 表示尚未真机验收。
 
+## [0.16.0dev] - 2026-12-20
+
+### Added
+- **视频详情页改三页分布**（对齐哔哩终端的 `VideoInfoActivity`）：简介 / 评论 / 相关三页并列，顶部分页条切换，只有当前页可见、也只有当前页吃滚轮。
+  - 简介页：封面（点一下进全屏播放）+ 标题、UP 主、播放量、点赞 / 踩 / 收藏 / 分享 / 画质入口 + 播放状态。
+  - 评论页与相关页单独滚动，翻页时才触发对应加载，不再塞进同一个滚动容器里抢高度。
+- **菜单加"退出应用"**：主页菜单末项，点它 `finishAffinity()` 后 `moveTaskToBack()`。
+- **播放器接入界面缩放**：新增 `PlayerUi.setDensityDpi()` 通道，主工程在拉起播放页（含离线播放）前把当前 `densityDpi` 档位传过去，播放器在 `attachBaseContext` 里重建 Context；设置页改 160/200/240/280 时播放页同步变化。
+- **播放器接入 UI 库**：`player/` 以 `compileOnly` 依赖 `com.github.styisme:wear-uikit:v1.7.1`——圆屏留白改用 `UikitUi.applyRoundPadding`（缺库时退回旧 3% 算法）、顶栏与底部控制条套 `UikitUi.getPillBackground` 胶囊底、表冠拨动加 `HAPTIC_LIGHT` 轻震。
+- 所有页面加 `UikitUi.applyEntryAnimation` 进场动画。
+
+### Changed
+- **主页顶栏不再兼"退出本页"**：去掉页码左侧的返回箭头，整条顶栏点击直接弹菜单（原来点哪都退出，容易误触）；内页行为不变。
+- 播放器库升到 `notPipePlayer v0.4.0`。
+
+### Notes
+- 版本 `0.15.0dev` → `0.16.0dev`，`versionCode 1500` → `1600`。
+- 仍未做真机验证；三页切换首次进入会各自加载一次。
+
 ## [0.12.0dev] - 2026-12-20
 
 ### Fixed

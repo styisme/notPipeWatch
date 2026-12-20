@@ -261,4 +261,6 @@
     <string name="proxy_host_hint">127.0.0.1</string>
     <string name="proxy_port">Port</string>
     <string name="proxy_hint">HTTP proxy only. API calls, thumbnails and video streams all go through it; changes apply to the next request / next video.</string>
+    <string name="video_tab_info">Info</string>
+    <string name="menu_exit">Exit</string>
 </resources>

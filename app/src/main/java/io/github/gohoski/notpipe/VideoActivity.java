@@ -1422,6 +1422,10 @@ public class VideoActivity extends WatchActivity {
         isVideoViewNeedsReload = false;
         showCoverUI();
 
+        // 界面缩放：播放器是独立库，读不到本工程的偏好，先把当前密度档位交给它
+        io.github.gohoski.watchplayer.PlayerUi.setDensityDpi(
+                io.github.gohoski.notpipe.watch.WatchPrefs.getInt(
+                        io.github.gohoski.notpipe.watch.WatchPrefs.KEY_DENSITY, -1));
         Intent intent = new Intent(this, io.github.gohoski.watchplayer.PlayerActivity.class);
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_URL, playableUrl);
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_ID, videoId);
@@ -1813,18 +1817,20 @@ public class VideoActivity extends WatchActivity {
     private void setupWatchTabs() {
         WatchTabStrip strip = (WatchTabStrip) findViewById(R.id.video_tabs);
         if (strip == null) return;
+        // 照哔哩终端的三页分布：简介 / 评论 / 相关
         strip.setTabs(new String[] {
-                getString(R.string.related),
-                getString(R.string.comments)
+                getString(R.string.video_tab_info),
+                getString(R.string.comments),
+                getString(R.string.related)
         });
         strip.setOnTabChangedListener(new WatchTabStrip.OnTabChangedListener() {
             @Override
             public void onTabChanged(int index) {
                 showVideoTab(index);
-                if (index == 0) {
-                    loadRelatedVideos();
-                } else {
+                if (index == 1) {
                     loadComments();
+                } else if (index == 2) {
+                    loadRelatedVideos();
                 }
                 Runnable layoutFix = new Runnable() {
                     @Override
@@ -1850,11 +1856,25 @@ public class VideoActivity extends WatchActivity {
         showVideoTab(0);
     }
 
+    /** 三页各自一块滚动区，切页只改可见性，滚动位置互不影响。 */
     private void showVideoTab(int index) {
-        View related = findViewById(R.id.related);
-        View comments = findViewById(R.id.comments);
-        if (related != null) related.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
-        if (comments != null) comments.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
+        View infoPage = findViewById(R.id.scroll_view);
+        View commentsPage = findViewById(R.id.comments_page);
+        View relatedPage = findViewById(R.id.tabs_scroll_view);
+        if (infoPage != null) infoPage.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+        if (commentsPage != null) commentsPage.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
+        if (relatedPage != null) relatedPage.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
+        if (index == 1 && commentsPage != null) bindRotary(commentsPage);
+        else if (index == 2 && relatedPage != null) bindRotary(relatedPage);
+        else if (index == 0 && infoPage != null) bindRotary(infoPage);
+    }
+
+    /** 表冠滚动接到当前这一页，和列表的手感保持一致。 */
+    private void bindRotary(View page) {
+        try {
+            org.uikit.WearHardwareUtils.bindRotaryEncoder((ScrollView) page);
+        } catch (Throwable ignored) {
+        }
     }
 
     /**
@@ -1862,8 +1882,15 @@ public class VideoActivity extends WatchActivity {
      */
     private String currentTabTag() {
         WatchTabStrip strip = (WatchTabStrip) findViewById(R.id.video_tabs);
-        if (strip == null) return "related";
-        return strip.getCurrentTab() == 0 ? "related" : "comments";
+        if (strip == null) return "info";
+        switch (strip.getCurrentTab()) {
+            case 1:
+                return "comments";
+            case 2:
+                return "related";
+            default:
+                return "info";
+        }
     }
 
     private void setupScrollHandler() {

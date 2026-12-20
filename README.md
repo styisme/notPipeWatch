@@ -34,7 +34,7 @@
 | JSON 解析（`cc.nnproject.json`，源码内联） | Arman Jussupgaliyev | MIT（见 `LICENSE-NNJSON`） |
 | 界面层（基类、时钟、表冠、主题、布局、图标） | 本工程自行实现 | GPL-3.0（随整体分发） |
 | 播放器 `player/` | [styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)，移植自 BiliClient 的 `PlayerActivity` 与 ijkplayer | GPL-3.0 |
-| 圆屏判定、圆屏留白与滚轮滚动 | [styisme/wear-uikit](https://github.com/styisme/wear-uikit)（`com.github.styisme:wear-uikit:v1.7.1`） | MIT |
+| 圆屏判定、圆屏留白与滚轮滚动；播放器的圆屏留白、胶囊底与轻震（`compileOnly`） | [styisme/wear-uikit](https://github.com/styisme/wear-uikit)（`com.github.styisme:wear-uikit:v1.7.1`） | MIT |
 
 > **界面层范式来自 [哔哩终端 BiliClient](https://github.com/huanli233/BiliClient)**（GPL-3.0）：顶栏页码 + 表盘时钟、点顶栏返回、右上角菜单、圆屏内缩、表冠滚动这些交互形态照它在手表上的观感做，界面层代码为本工程自行编写。
 >
@@ -48,16 +48,18 @@
 
 ### ⌚ 小屏上必须处理好的四件事
 - **顶栏页码 + 表盘时钟**：左侧返回箭头与页码，右侧自绘小时钟（`WatchClockView`，半分钟刷新），五个页面统一 `<include>` 同一份 `view_top`。
-- **点顶栏返回**：整条顶栏可点，小屏上比找箭头好按；菜单键与表冠主键（KEYCODE 285）同样退出当前页。
+- **顶栏分工**：内页整条顶栏可点＝返回（小屏上比找箭头好按），菜单键与表冠主键（KEYCODE 285）同样生效；**主页例外**——左边那枚返回箭头已去掉，整条顶栏点开就是菜单，"退出应用"收在菜单最后一项。
 - **应用内 DPI 缩放**：`attachBaseContext` 里重建带 `densityDpi` 的 Context，绕过 Android 11+ 的系统限制，设置页给 默认 / 160 / 200 / 240 / 280 五档。
 - **数字按语言显示**：中文用「万 / 亿」（`14999 → 1.5万`），英文等仍用 K / M / B；手动切语言后立即跟着变。
-- **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮弹出 首页 / 订阅 / 我的 / 搜索 / 设置，当前页高亮。
+- **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮（或直接点顶栏）弹出 首页 / 订阅 / 我的 / 搜索 / 离线缓存 / 设置 / 退出，当前页高亮。
+- **视频详情三页**：照哔哩终端的做法拆成 简介 / 评论 / 相关 三页，顶部分页条切换，滚轮只管当前那页的滚动；简介页放封面、标题、UP 主、播放量与点赞/收藏/分享/画质入口。
 - **播放区只当封面用**：视频页不再内联播放，播放区只显示封面，**点一下直接进全屏播放页**；退出时带回进度，下次接着放。
 - **离线缓存**：视频页菜单「缓存到本地」把整条视频下到应用私有目录（`files/offline/`，与播放缓存分开，不会被「清理缓存」顺手删掉），主页菜单「离线缓存」列出来、点开即放，长按删单条、菜单删全部，底部显示条数与总占用。
 - **听视频**：视频页菜单「听视频」，播放页只要声音——不出画面、不阻止熄屏，持一把部分唤醒锁保证熄屏后继续解码，屏幕上换成大字时间与标题。
 - **代理**：设置页填服务器与端口、勾上开关，接口请求、封面图、视频流全部先走这个 HTTP 代理（HTTPS 由 Java 与 ffmpeg 各自 CONNECT 打隧道）；改完下一次请求就生效。
 - **播放器设置**（移植自哔哩终端「设置 → 播放器」）：解码方式（硬解 / 软解）、显示方式（自动 / Texture / Surface）、音频 OpenSL ES、默认听视频、熄屏继续播放、循环播放、长按倍速、视频可缩放、缩放时可移动——写在播放器库自己的 `watchplayer` 偏好里，下次打开视频生效。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。
+- **播放页也吃同一套观感**：`player/` 以 `compileOnly` 依赖 `wear-uikit`，圆屏留白改走 `UikitUi.applyRoundPadding`（宿主没带库时自动退回旧的 3% 算法）、顶栏与底部控制条套 `UikitUi.getPillBackground` 胶囊底、表冠拨动给一次 `HAPTIC_LIGHT` 轻震；**界面缩放的档位随 `PlayerUi.setDensityDpi()` 传进播放器**，在 `attachBaseContext` 里重建 Context，设置页调 160/200/240/280 时播放页一起变。
 - **圆屏优化交给 UI 库**：圆屏判定走 `wear-uikit` 的 `WearHardwareUtils.isRoundScreen`（手动设定 → `WindowInsets.isRound` → 宽高比兜底），留白走 `UikitUi.applyRoundPadding`（圆屏左右 24dp / 方屏 12dp，下巴留白再 +32dp）；设置里的圆屏开关会同步成库的 `SHAPE_ROUND` 与下巴留白。
 - **滚轮效果**：列表滚动时离中线越远越小越淡（1.0→0.75、1.0→0.3，与库 `UikitUi.applyWheelEffect` 同一组常量）；表冠每格一次轻震（`WearHardwareUtils.HAPTIC_LIGHT`，50ms 节流）；视频页的纵向滚动直接挂库的 `bindRotaryEncoder`。
 - **页面百分比留白**：在库给的基准之上再叠加，默认 0 即纯用库的数值。

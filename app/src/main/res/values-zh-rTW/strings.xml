@@ -251,4 +251,6 @@
     <string name="proxy_host_hint">127.0.0.1</string>
     <string name="proxy_port">連接埠</string>
     <string name="proxy_hint">只支援 HTTP 代理。介面請求、封面圖與影片串流都會先經過它；改完下一支影片生效。</string>
+    <string name="video_tab_info">簡介</string>
+    <string name="menu_exit">退出</string>
 </resources>

@@ -196,6 +196,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         setSwipeBackEnabled(false);
         bindTopBar(R.id.topbar, R.string.app_name, false);
         applyRoundPagePadding();
+        // 主页顶栏不再当"返回/退出"用：去掉左边那枚返回箭头，整条点开就是菜单
+        stripBackArrow();
 
         listView = (AbsListView) findViewById(R.id.videos);
         WatchUi.applyListInsets(listView, 0, 0);
@@ -451,32 +453,58 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         bindMenu(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showMenu(getString(R.string.menu_title),
-                        new String[] {
-                                getString(R.string.tab_home),
-                                getString(R.string.tab_subscriptions),
-                                getString(R.string.tab_you),
-                                getString(R.string.search_hint),
-                                getString(R.string.offline_cache),
-                                getString(R.string.settings)
-                        },
-                        currentPage,
-                        new WatchMenuView.OnMenuSelectedListener() {
-                            @Override
-                            public void onMenuSelected(int index) {
-                                if (index == 3) {
-                                    focusSearchField();
-                                } else if (index == 4) {
-                                    startActivity(new Intent(MainActivity.this, OfflineActivity.class));
-                                } else if (index == 5) {
-                                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
-                                } else {
-                                    showTab(index);
-                                }
-                            }
-                        });
+                openPageMenu();
             }
         });
+    }
+
+    /** 弹出主页菜单；顶栏整条点击与右上角按钮都走这里。 */
+    private void openPageMenu() {
+        showMenu(getString(R.string.menu_title),
+                new String[] {
+                        getString(R.string.tab_home),
+                        getString(R.string.tab_subscriptions),
+                        getString(R.string.tab_you),
+                        getString(R.string.search_hint),
+                        getString(R.string.offline_cache),
+                        getString(R.string.settings),
+                        getString(R.string.menu_exit)
+                },
+                currentPage,
+                new WatchMenuView.OnMenuSelectedListener() {
+                    @Override
+                    public void onMenuSelected(int index) {
+                        if (index == 3) {
+                            focusSearchField();
+                        } else if (index == 4) {
+                            startActivity(new Intent(MainActivity.this, OfflineActivity.class));
+                        } else if (index == 5) {
+                            startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                        } else if (index == 6) {
+                            exitApp();
+                        } else {
+                            showTab(index);
+                        }
+                    }
+                });
+    }
+
+    /** 去掉顶栏页码左边那枚返回箭头（它原来是"退出本页"，主页上容易误触）。 */
+    private void stripBackArrow() {
+        TextView label = (TextView) findViewById(R.id.pageName);
+        if (label == null) return;
+        label.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+    }
+
+    /** 菜单里的"退出"：关掉整个应用的页面栈，再退到后台。 */
+    private void exitApp() {
+        try {
+            if (NotPipe.SDK >= 16) finishAffinity();
+            else finish();
+        } catch (Throwable t) {
+            finish();
+        }
+        moveTaskToBack(true);
     }
 
     /** 菜单里的“搜索”：回到首页列表顶部并把焦点丢进搜索框。 */
@@ -626,6 +654,17 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
     @Override
     protected void onResume() {
         super.onResume();
+        // 基类把顶栏点击设成"退出本页"，主页改成打开菜单；顺手去掉左边那枚返回箭头
+        final View bar = findViewById(R.id.top);
+        if (bar != null) {
+            bar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openPageMenu();
+                }
+            });
+        }
+        stripBackArrow();
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }

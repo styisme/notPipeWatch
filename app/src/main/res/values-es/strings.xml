@@ -185,4 +185,6 @@
     <string name="proxy_host_hint">127.0.0.1</string>
     <string name="proxy_port">Puerto</string>
     <string name="proxy_hint">Solo proxy HTTP. Las llamadas a la API, las miniaturas y el vídeo pasan por él; se aplica al siguiente vídeo.</string>
+    <string name="video_tab_info">Información</string>
+    <string name="menu_exit">Salir</string>
 </resources>

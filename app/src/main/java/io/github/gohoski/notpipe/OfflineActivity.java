@@ -118,6 +118,10 @@ public class OfflineActivity extends WatchActivity {
             return;
         }
 
+        // 界面缩放跟着设置的档位走，离线播放页也一样
+        io.github.gohoski.watchplayer.PlayerUi.setDensityDpi(
+                io.github.gohoski.notpipe.watch.WatchPrefs.getInt(
+                        io.github.gohoski.notpipe.watch.WatchPrefs.KEY_DENSITY, -1));
         Intent intent = new Intent(this, io.github.gohoski.watchplayer.PlayerActivity.class);
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_URL, file.getAbsolutePath());
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_ID, item.id);

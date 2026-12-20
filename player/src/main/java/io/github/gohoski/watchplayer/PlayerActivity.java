@@ -168,6 +168,33 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     // ------------------------------------------------------------------ 生命周期
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(rescale(base));
+    }
+
+    /**
+     * 按宿主设置的界面缩放重建 Context。
+     *
+     * <p>播放器是独立库，不读宿主偏好；宿主在拉起前用 {@link PlayerUi#setDensityDpi(int)} 告知
+     * 当前缩放档位（-1 / 160 / 200 / 240 / 280 这种 densityDpi）。
+     */
+    private static Context rescale(Context base) {
+        if (Build.VERSION.SDK_INT < 17) return base;
+        int dpi = PlayerUi.getDensityDpi();
+        if (dpi < 72) return base;
+        try {
+            Configuration conf = base.getResources().getConfiguration();
+            if (conf.densityDpi == dpi) return base;
+            Configuration copy = new Configuration(conf);
+            copy.densityDpi = dpi;
+            copy.fontScale = 1f;
+            return base.createConfigurationContext(copy);
+        } catch (Throwable t) {
+            return base;
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
@@ -922,18 +949,50 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         screen_width = displayMetrics.widthPixels;
         screen_height = displayMetrics.heightPixels;
 
-        if (isRoundScreen()) {
-            // BiliClient 的圆屏留白策略：进度条与按钮再往里收一圈
+        // 圆屏留白：优先用 UI 库的规矩（圆屏左右 24dp / 方屏 12dp），宿主没带库时退回老算法
+        boolean libPadded = applyLibRoundPadding();
+        if (!libPadded && isRoundScreen()) {
             int padding = (int) (screen_width * 0.03);
             bottom_buttons.setPadding(padding * 2, 0, padding * 2, padding);
             layout_top.setPadding(padding * 6, padding, padding * 6, 0);
         }
+        // 顶栏与底部控制条套上 UI 库的胶囊底，和主界面观感一致
+        applyLibPill(layout_top);
+        applyLibPill(bottom_buttons);
+        applyLibPill(layout_audio);
 
         layout_top.setOnClickListener(view -> finishWithPosition(video_now));
         button_video.setImageDrawable(PlayerIcons.create(PlayerIcons.PLAY, 0xFFFFFFFF));
 
         showcon();
         hidecon.run();
+    }
+
+    /** 调 UI 库的圆屏留白；宿主没带 wear-uikit 时返回 false。 */
+    private boolean applyLibRoundPadding() {
+        try {
+            org.uikit.UikitUi.applyRoundPadding(this, getWindow().getDecorView().getRootView());
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 把控件底换成 UI 库的胶囊底（深色半透明圆角），失败就保留原样式。 */
+    private void applyLibPill(View view) {
+        if (view == null) return;
+        try {
+            view.setBackground(org.uikit.UikitUi.getPillBackground(this));
+        } catch (Throwable ignored) {
+            // 宿主没带 UI 库：保持布局里写死的底
+        }
+    }
+
+    private void libHaptic() {
+        try {
+            org.uikit.WearHardwareUtils.vibrate(this, org.uikit.WearHardwareUtils.HAPTIC_LIGHT);
+        } catch (Throwable ignored) {
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -1176,6 +1235,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             if (rotary && isPrepared) {
                 float axis = event.getAxisValue(MotionEvent.AXIS_SCROLL);
                 if (axis != 0f) {
+                    libHaptic();
                     seekToPosition(video_now + (axis > 0 ? CROWN_STEP_MS : -CROWN_STEP_MS));
                     return true;
                 }

@@ -67,6 +67,11 @@ public abstract class WatchActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         measureContentArea();
+        // 进场动画也交给 UI 库，翻页时有一点上浮淡入，不是硬切
+        try {
+            org.uikit.UikitUi.applyEntryAnimation(this);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

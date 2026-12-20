@@ -8,4 +8,14 @@
         android:id="@+id/action_full_screen"
         android:title="@string/full_screen"
         android:icon="@drawable/ic_full_screen" />
+    <!-- 离线缓存：把当前这条视频整段下到本机 -->
+    <item
+        android:id="@+id/action_cache_offline"
+        android:title="@string/offline_save"
+        android:icon="@android:drawable/ic_menu_save" />
+    <!-- 听视频：只要声音，熄屏后继续放 -->
+    <item
+        android:id="@+id/action_listen_audio"
+        android:title="@string/listen_audio"
+        android:icon="@drawable/ic_watch_play" />
 </menu>

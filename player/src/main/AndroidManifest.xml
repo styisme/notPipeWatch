@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 听视频熄屏继续放需要部分唤醒锁 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application>
         <activity
             android:name=".PlayerActivity"

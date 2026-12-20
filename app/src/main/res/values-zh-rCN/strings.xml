@@ -209,4 +209,20 @@
     <string name="player_pause">暂停</string>
     <string name="player_speed">倍速</string>
     <string name="player_speed_format">%1$s×</string>
+
+    <!-- 离线缓存 / 听视频（v0.13.0dev 新增） -->
+    <string name="offline_cache">离线缓存</string>
+    <string name="offline_empty">还没有缓存的视频。打开一条视频，选“缓存到本地”。</string>
+    <string name="offline_summary">%1$d 个视频 · %2$s</string>
+    <string name="offline_save">缓存到本地</string>
+    <string name="offline_saved">已缓存到本地</string>
+    <string name="offline_already">已经缓存过了</string>
+    <string name="offline_saving">正在缓存 %1$s</string>
+    <string name="offline_failed">缓存失败</string>
+    <string name="offline_no_space">剩余空间不足</string>
+    <string name="offline_file_missing">缓存文件已经不在了</string>
+    <string name="offline_delete_confirm">删掉这条缓存？</string>
+    <string name="offline_delete_all">全部删除</string>
+    <string name="offline_delete_all_confirm">删掉全部 %1$d 条缓存？</string>
+    <string name="listen_audio">听视频</string>
 </resources>

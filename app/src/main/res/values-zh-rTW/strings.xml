@@ -209,4 +209,20 @@
     <string name="player_pause">暫停</string>
     <string name="player_speed">倍速</string>
     <string name="player_speed_format">%1$s×</string>
+
+    <!-- 離線快取 / 聽影片（v0.13.0dev 新增） -->
+    <string name="offline_cache">離線快取</string>
+    <string name="offline_empty">還沒有快取的影片。開啟一支影片，選「快取到本機」。</string>
+    <string name="offline_summary">%1$d 個影片 · %2$s</string>
+    <string name="offline_save">快取到本機</string>
+    <string name="offline_saved">已快取到本機</string>
+    <string name="offline_already">已經快取過了</string>
+    <string name="offline_saving">正在快取 %1$s</string>
+    <string name="offline_failed">快取失敗</string>
+    <string name="offline_no_space">剩餘空間不足</string>
+    <string name="offline_file_missing">快取檔案已經不在了</string>
+    <string name="offline_delete_confirm">刪掉這筆快取？</string>
+    <string name="offline_delete_all">全部刪除</string>
+    <string name="offline_delete_all_confirm">刪掉全部 %1$d 筆快取？</string>
+    <string name="listen_audio">聽影片</string>
 </resources>

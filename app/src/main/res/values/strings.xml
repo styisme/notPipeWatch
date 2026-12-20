@@ -219,4 +219,20 @@
     <string name="player_pause">Pause</string>
     <string name="player_speed">Speed</string>
     <string name="player_speed_format">%1$s×</string>
+
+    <!-- 离线缓存 / 听视频（v0.13.0dev 新增） -->
+    <string name="offline_cache">Offline cache</string>
+    <string name="offline_empty">Nothing cached yet. Open a video and pick \"Save offline\".</string>
+    <string name="offline_summary">%1$d videos · %2$s</string>
+    <string name="offline_save">Save offline</string>
+    <string name="offline_saved">Saved to offline cache</string>
+    <string name="offline_already">Already cached</string>
+    <string name="offline_saving">Caching %1$s</string>
+    <string name="offline_failed">Caching failed</string>
+    <string name="offline_no_space">Not enough free space</string>
+    <string name="offline_file_missing">The cached file is gone</string>
+    <string name="offline_delete_confirm">Delete this cached video?</string>
+    <string name="offline_delete_all">Delete all</string>
+    <string name="offline_delete_all_confirm">Delete all %1$d cached videos?</string>
+    <string name="listen_audio">Listen only (audio)</string>
 </resources>

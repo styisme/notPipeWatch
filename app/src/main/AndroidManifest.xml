@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 听视频：熄屏后还要继续出声，需要部分唤醒锁 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.hardware.type.watch" android:required="false" />
 
@@ -51,6 +53,12 @@
             android:name=".SettingsActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/settings"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".OfflineActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/offline_cache"
             android:screenOrientation="portrait" />
 
         <activity

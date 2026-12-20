@@ -11,8 +11,7 @@
     android:layout_height="match_parent"
     android:background="#FF000000"
     android:clipChildren="false"
-    android:clipToPadding="false"
-    android:keepScreenOn="true">
+    android:clipToPadding="false">
 
     <!-- 视频真正被摆放的那块区域，尺寸由 changeVideoSize() 算 -->
     <RelativeLayout
@@ -33,6 +32,47 @@
         android:textColor="#FFFFFFFF"
         android:visibility="gone" />
 
+    <!--
+      听视频：只要声音时视频画面不再占用屏幕，换成这块大字面板
+      （时间 / 标题 / 一句提示）。普通播放时它是 gone。
+    -->
+    <LinearLayout
+        android:id="@+id/layout_audio"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/audio_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/audio_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="#EEFFFFFF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/audio_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/wp_audio_hint"
+            android:textColor="#99FFFFFF"
+            android:textSize="9sp" />
+    </LinearLayout>
     <RelativeLayout
         android:id="@+id/control_layout"
         android:layout_width="match_parent"
@@ -189,4 +229,5 @@
             android:textColor="#AAFFFFFF"
             android:textSize="10sp" />
     </LinearLayout>
+
 </RelativeLayout>

@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.InputDevice;
@@ -71,6 +72,11 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     public static final String EXTRA_POSITION = "io.github.gohoski.watchplayer.POSITION";
     /** 返回给调用方的退出进度（毫秒）。 */
     public static final String RESULT_POSITION = "io.github.gohoski.watchplayer.RESULT_POSITION";
+    /**
+     * 听视频：true 时只要声音——不占屏幕、不阻止熄屏，切到后台/熄屏继续放。
+     * 对应 BiliClient 播放页里"听视频"那套逻辑。
+     */
+    public static final String EXTRA_AUDIO_ONLY = "io.github.gohoski.watchplayer.AUDIO_ONLY";
 
     /** 表冠一格跳多少毫秒。 */
     private static final int CROWN_STEP_MS = 5000;
@@ -131,6 +137,14 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private ScaleGestureDetector scaleGestureDetector;
     private ViewScaleGestureListener scaleGestureListener;
 
+    /** 是否"听视频"模式。 */
+    private boolean audioOnly = false;
+    /** 听视频时的部分唤醒锁：熄屏后 CPU 还要能继续喂数据给解码器。 */
+    private PowerManager.WakeLock audioWakeLock;
+    private View layout_audio;
+    private TextView audio_time;
+    private TextView audio_title;
+
     private final float[] speed_values = {0.5F, 0.75F, 1.0F, 1.25F, 1.5F, 1.75F, 2.0F, 3.0F};
     private final String[] speed_strs = {"x 0.5", "x 0.75", "x 1.0", "x 1.25", "x 1.5", "x 1.75", "x 2.0", "x 3.0"};
     private int speed_index = 2;
@@ -141,7 +155,11 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // 只有正常播放才强制亮屏；听视频要允许熄屏
+        audioOnly = getIntent().getBooleanExtra(EXTRA_AUDIO_ONLY, false);
+        if (!audioOnly) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
         setContentView(R.layout.watch_player);
@@ -155,7 +173,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
             return;
         }
         text_title.setText(title == null ? "" : title);
-        Log.i(TAG, "open url=" + mask(video_url));
+        Log.i(TAG, "open url=" + mask(video_url) + (audioOnly ? " (audio only)" : ""));
 
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
@@ -163,6 +181,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         initUI();
         setVideoGestures();
         hideSystemUi();
+        if (audioOnly) applyAudioOnly(title);
 
         if (!sLibsLoaded) {
             IjkMediaPlayer.loadLibrariesOnce(null);
@@ -195,12 +214,52 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         loading_text0 = findViewById(R.id.loading_text0);
         loading_text1 = findViewById(R.id.loading_text1);
         loading_progress = findViewById(R.id.loading_progress);
+        layout_audio = findViewById(R.id.layout_audio);
+        audio_time = findViewById(R.id.audio_time);
+        audio_title = findViewById(R.id.audio_title);
+    }
+
+    /**
+     * 切到"听视频"外观：藏起视频画面，换成大字时间与标题，并拿一把部分唤醒锁。
+     *
+     * <p>部分唤醒锁只保证 CPU 不休眠，屏幕该熄就熄——这正是"听"要的效果；
+     * 没有它，很多手表熄屏后解码器拿不到数据，声音几十秒就断。
+     */
+    @SuppressLint("WakelockTimeout")
+    private void applyAudioOnly(String title) {
+        if (layout_video != null) layout_video.setVisibility(View.INVISIBLE);
+        if (text_volume != null) text_volume.setVisibility(View.GONE);
+        if (layout_audio != null) layout_audio.setVisibility(View.VISIBLE);
+        if (audio_title != null) audio_title.setText(title == null ? "" : title);
+        if (audio_time != null) audio_time.setText(formatTime(startPosition) + " / --:--");
+
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                audioWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "notpipe:audio");
+                audioWakeLock.setReferenceCounted(false);
+                audioWakeLock.acquire();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "wake lock failed: " + t.getClass().getSimpleName());
+        }
+    }
+
+    private void releaseAudioOnly() {
+        if (audioWakeLock != null) {
+            try {
+                if (audioWakeLock.isHeld()) audioWakeLock.release();
+            } catch (Throwable ignored) {
+            }
+            audioWakeLock = null;
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        if (isPrepared && isPlaying) playerPause();
+        // 听视频不进后台就停：熄屏、切走都继续放，这是这个模式的全部意义
+        if (!audioOnly && isPrepared && isPlaying) playerPause();
     }
 
     @Override
@@ -208,6 +267,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         super.onDestroy();
         destroyed = true;
         cancelAllTimers();
+        releaseAudioOnly();
         releasePlayers();
     }
 
@@ -796,6 +856,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
                         int max = Math.max(video_all, 1);
                         if (video_now <= max) seekbar_progress.setProgress(video_now);
                         text_progress.setText(formatTime(video_now) + " / " + formatTime(video_all));
+                        if (audioOnly && audio_time != null) {
+                            audio_time.setText(formatTime(video_now) + " / " + formatTime(video_all));
+                        }
                     });
                 }
             }

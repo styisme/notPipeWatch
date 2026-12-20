@@ -62,6 +62,7 @@ import io.github.gohoski.notpipe.data.Comment;
 import io.github.gohoski.notpipe.data.Video;
 import io.github.gohoski.notpipe.data.VideoInfo;
 import io.github.gohoski.notpipe.http.HttpClient;
+import io.github.gohoski.notpipe.offline.OfflineCache;
 import io.github.gohoski.notpipe.ui.AdapterLinearLayout;
 import io.github.gohoski.notpipe.ui.AspectRatioVideoView;
 import io.github.gohoski.notpipe.ui.ChannelIconRefreshable;
@@ -143,6 +144,9 @@ public class VideoActivity extends WatchActivity {
     /** 上次退出播放页时的进度，重新点封面时从这里接着放。 */
     private int playerResumePosition = 0;
     private boolean isActivityStopped = false;
+
+    /** 本次调起播放页时是否用"听视频"（只要声音、不显示画面）。 */
+    private boolean pendingAudioOnly = false;
 
     private boolean hasAddedToHistory = false;
     private String watchtimeToken = null;
@@ -1426,6 +1430,9 @@ public class VideoActivity extends WatchActivity {
         }
         intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_POSITION,
                 Math.max(playerResumePosition, videoPosition));
+        // 听视频：播放页据此只出声、不出画面，并允许熄屏继续放
+        intent.putExtra(io.github.gohoski.watchplayer.PlayerActivity.EXTRA_AUDIO_ONLY, pendingAudioOnly);
+        pendingAudioOnly = false;
         addToHistory();
         try {
             startActivityForResult(intent, REQUEST_WATCH_PLAYER);
@@ -1433,6 +1440,90 @@ public class VideoActivity extends WatchActivity {
             e.printStackTrace();
             Toast.makeText(context, R.string.fetch_video_url_failed, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * 把当前这条视频整段下到本机（离线缓存）。
+     *
+     * <p>不走播放页、不占播放器，纯后台线程下载，进度直接复用页面上的那条提示文字。
+     * 下完进"离线缓存"页就能不联网播放。
+     */
+    private void cacheOffline() {
+        if (video == null || videoId == null || videoId.length() == 0) {
+            Toast.makeText(this, R.string.offline_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (OfflineCache.isRunning(videoId)) {
+            Toast.makeText(this, getString(R.string.offline_saving, "…"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (OfflineCache.has(this, videoId)) {
+            Toast.makeText(this, R.string.offline_already, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!OfflineCache.hasFreeSpace(this, 0L)) {
+            Toast.makeText(this, R.string.offline_no_space, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final String id = videoId;
+        final String title = video.title;
+        final String channel = video.channel;
+        final int lengthMs = parseDurationMs(video.duration);
+        final TextView progressView = (TextView) findViewById(R.id.video_progress);
+        if (progressView != null) {
+            progressView.setText(getString(R.string.offline_saving, "0%"));
+            progressView.setVisibility(View.VISIBLE);
+        }
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok;
+                try {
+                    OfflineCache.download(VideoActivity.this, id, title, channel, lengthMs,
+                            new OfflineCache.ProgressListener() {
+                                @Override
+                                public void onProgress(final long done, final long total) {
+                                    if (progressView == null || total <= 0) return;
+                                    final String pct = (done * 100L / total) + "%";
+                                    runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            progressView.setText(getString(R.string.offline_saving, pct));
+                                        }
+                                    });
+                                }
+                            });
+                    ok = true;
+                } catch (Throwable t) {
+                    ok = false;
+                }
+                final boolean success = ok;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (progressView != null) progressView.setVisibility(View.GONE);
+                        Toast.makeText(VideoActivity.this,
+                                success ? R.string.offline_saved : R.string.offline_failed,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** "1:02:03" / "12:34" 这类时长转毫秒，认不出来就返回 0（只影响下载超时估时）。 */
+    private static int parseDurationMs(String duration) {
+        if (duration == null || duration.length() == 0) return 0;
+        String[] parts = duration.split(":");
+        int total = 0;
+        try {
+            for (String p : parts) total = total * 60 + Integer.parseInt(p.trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+        return total * 1000;
     }
 
     @Override
@@ -2084,6 +2175,14 @@ public class VideoActivity extends WatchActivity {
             return true;
         } else if (itemId == R.id.action_full_screen) {
             enterFullscreenByConfig();
+            return true;
+        } else if (itemId == R.id.action_cache_offline) {
+            cacheOffline();
+            return true;
+        } else if (itemId == R.id.action_listen_audio) {
+            // 听视频复用同一条解析链路：先标记，等 launchWatchPlayer 时把标记带进播放页
+            pendingAudioOnly = true;
+            playVideo();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -2898,6 +2997,8 @@ public class VideoActivity extends WatchActivity {
             } else {
                 resetVideo();
                 restoreVideoUI();
+                // 解析失败没进播放页，把"听视频"标记清掉，免得下次普通点播变成只有声音
+                pendingAudioOnly = false;
                 updatePlaybackViaText(videoStream != null ? videoStream.getHost() : api.getHost());
 
                 if (errorMessage != null) {

@@ -143,4 +143,20 @@
     <string name="player_pause">Pausa</string>
     <string name="player_speed">Velocidad</string>
     <string name="player_speed_format">%1$s×</string>
+
+    <!-- Caché sin conexión / solo audio (v0.13.0dev) -->
+    <string name="offline_cache">Caché sin conexión</string>
+    <string name="offline_empty">Todavía no hay videos guardados. Abre un video y elige «Guardar sin conexión».</string>
+    <string name="offline_summary">%1$d videos · %2$s</string>
+    <string name="offline_save">Guardar sin conexión</string>
+    <string name="offline_saved">Guardado en la caché</string>
+    <string name="offline_already">Ya está en la caché</string>
+    <string name="offline_saving">Guardando %1$s</string>
+    <string name="offline_failed">No se pudo guardar</string>
+    <string name="offline_no_space">No hay espacio libre suficiente</string>
+    <string name="offline_file_missing">El archivo guardado ya no existe</string>
+    <string name="offline_delete_confirm">¿Borrar este video guardado?</string>
+    <string name="offline_delete_all">Borrar todo</string>
+    <string name="offline_delete_all_confirm">¿Borrar los %1$d videos guardados?</string>
+    <string name="listen_audio">Solo audio</string>
 </resources>

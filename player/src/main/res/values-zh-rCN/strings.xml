@@ -14,4 +14,6 @@
     <string name="wp_volume">音量 %1$d%%</string>
     <string name="wp_sys_decoder">系统解码</string>
     <string name="wp_speed_unsupported">此视频不支持倍速</string>
+    <!-- 听视频 -->
+    <string name="wp_audio_hint">听视频 · 屏幕可以熄掉</string>
 </resources>

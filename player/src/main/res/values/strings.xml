@@ -14,4 +14,6 @@
     <string name="wp_volume">Volume %1$d%%</string>
     <string name="wp_sys_decoder">System decoder</string>
     <string name="wp_speed_unsupported">Speed not supported here</string>
+    <!-- 听视频 -->
+    <string name="wp_audio_hint">Audio only · the screen may turn off</string>
 </resources>

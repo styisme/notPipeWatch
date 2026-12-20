@@ -230,4 +230,20 @@
     <string name="player_pause">Пауза</string>
     <string name="player_speed">Скорость</string>
     <string name="player_speed_format">%1$s×</string>
+
+    <!-- Офлайн-кэш / только звук (v0.13.0dev) -->
+    <string name="offline_cache">Офлайн-кэш</string>
+    <string name="offline_empty">Пока ничего не сохранено. Откройте видео и выберите «Сохранить офлайн».</string>
+    <string name="offline_summary">%1$d видео · %2$s</string>
+    <string name="offline_save">Сохранить офлайн</string>
+    <string name="offline_saved">Сохранено в кэш</string>
+    <string name="offline_already">Уже в кэше</string>
+    <string name="offline_saving">Сохранение %1$s</string>
+    <string name="offline_failed">Не удалось сохранить</string>
+    <string name="offline_no_space">Недостаточно свободного места</string>
+    <string name="offline_file_missing">Сохранённый файл пропал</string>
+    <string name="offline_delete_confirm">Удалить это сохранённое видео?</string>
+    <string name="offline_delete_all">Удалить всё</string>
+    <string name="offline_delete_all_confirm">Удалить все сохранённые видео (%1$d)?</string>
+    <string name="listen_audio">Только звук</string>
 </resources>

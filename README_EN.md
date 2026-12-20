@@ -45,6 +45,8 @@ With gratitude to huanli233, author of BiliClient.
 - **Locale-aware counts**: Chinese renders 万 / 亿 (`14999 → 1.5万`); other locales keep K / M / B. Follows the in-app language switch immediately.
 - **Top-right menu**: the home page keeps no permanent tab bar; one button opens Home / Subscriptions / You / Search / Settings with the current page highlighted.
 - **Playback area is just a cover**: the video page no longer plays inline — it shows the thumbnail only, and a tap opens the full-screen player. The exit position is handed back so the next tap resumes.
+- **Offline cache**: *Save offline* in the video menu downloads the whole clip into a private `files/offline/` folder, kept apart from the playback cache so *Clear cache* cannot wipe it. *Offline cache* in the home menu lists them, tap to play, long-press to delete one, menu to delete all.
+- **Listen only**: *Listen only (audio)* opens the player without the picture, lets the screen turn off and holds a partial wake lock so audio keeps decoding. The screen shows a large elapsed time and the title.
 - **Selectable UI language**: follow the system, or lock Simplified/Traditional Chinese, English, Spanish or Russian from the first row in Settings — the page rebuilds instantly. Automatic mode hands locale matching back to the system.
 - **In-app DPI scaling** via `attachBaseContext` (five steps in settings).
 - **Round-screen handling comes from wear-uikit**: detection via `WearHardwareUtils.isRoundScreen` (manual override → `WindowInsets.isRound` → aspect ratio), insets via `UikitUi.applyRoundPadding` (24dp sides when round, 12dp when square, +32dp chin when enabled).

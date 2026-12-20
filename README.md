@@ -53,6 +53,8 @@
 - **数字按语言显示**：中文用「万 / 亿」（`14999 → 1.5万`），英文等仍用 K / M / B；手动切语言后立即跟着变。
 - **右上角菜单**：主页不铺常驻 Tab，右上角一个按钮弹出 首页 / 订阅 / 我的 / 搜索 / 设置，当前页高亮。
 - **播放区只当封面用**：视频页不再内联播放，播放区只显示封面，**点一下直接进全屏播放页**；退出时带回进度，下次接着放。
+- **离线缓存**：视频页菜单「缓存到本地」把整条视频下到应用私有目录（`files/offline/`，与播放缓存分开，不会被「清理缓存」顺手删掉），主页菜单「离线缓存」列出来、点开即放，长按删单条、菜单删全部，底部显示条数与总占用。
+- **听视频**：视频页菜单「听视频」，播放页只要声音——不出画面、不阻止熄屏，持一把部分唤醒锁保证熄屏后继续解码，屏幕上换成大字时间与标题。
 - **界面语言可切换**：设置页第一项在「跟随系统 / 简体中文 / 繁體中文 / English / Español / Русский」之间选，选中即重建页面；跟随系统时交回系统资源匹配。
 - **圆屏优化交给 UI 库**：圆屏判定走 `wear-uikit` 的 `WearHardwareUtils.isRoundScreen`（手动设定 → `WindowInsets.isRound` → 宽高比兜底），留白走 `UikitUi.applyRoundPadding`（圆屏左右 24dp / 方屏 12dp，下巴留白再 +32dp）；设置里的圆屏开关会同步成库的 `SHAPE_ROUND` 与下巴留白。
 - **滚轮效果**：列表滚动时离中线越远越小越淡（1.0→0.75、1.0→0.3，与库 `UikitUi.applyWheelEffect` 同一组常量）；表冠每格一次轻震（`WearHardwareUtils.HAPTIC_LIGHT`，50ms 节流）；视频页的纵向滚动直接挂库的 `bindRotaryEncoder`。
@@ -65,12 +67,12 @@
 
 ### ▶️ 播放器独立成库
 - 播放页（`PlayerActivity`，ijkplayer 内核）已抽到独立仓库 **[styisme/notPipePlayer](https://github.com/styisme/notPipePlayer)**（GPL-3.0，`minSdk 14`，移植自哔哩终端的播放器）。
-- 能力：传 URL 直接起播、退出回传进度、表冠 ±5 秒、单击显隐 / 双击暂停 / 左右拖动 seek / 长按 2×、倍速 0.5×~2×（API 23+）、沉浸式全屏。
+- 能力：传 URL 直接起播、退出回传进度、表冠 ±5 秒、单击显隐 / 双击暂停 / 左右拖动 seek / 长按 2×、倍速 0.5×~2×（API 23+）、沉浸式全屏；另支持「听视频」模式（`EXTRA_AUDIO_ONLY`，只出声、允许熄屏、部分唤醒锁）。
 - 主工程用 `implementation project(':player')` 引用（源码内联在 `player/` 与上游仓库一致），因链接 GPL 代码，主工程整体按 GPL-3.0 分发。
 
 ### 🎬 notPipe 的能力原样保留
 - **多后端取流**：Invidious、Piped、Yt2009、TypeType、YtApiLegacy，实例列表可远程更新。
-- **播放与缓存**：`VideoCache` / `VideoStorage` / `VideoContentProvider` 照搬；实际播放交给上面的独立播放库。
+- **播放与缓存**：`VideoCache` / `VideoStorage` / `VideoContentProvider` 照搬；实际播放交给上面的独立播放库。用户主动缓存的离线副本另走 `OfflineCache`（`files/offline/` + `index.json`）。
 - **频道、搜索、订阅、历史**：首页分页与 `ChannelActivity` 的业务逻辑未改。
 
 ---

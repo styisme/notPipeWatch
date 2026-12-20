@@ -457,6 +457,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                                 getString(R.string.tab_subscriptions),
                                 getString(R.string.tab_you),
                                 getString(R.string.search_hint),
+                                getString(R.string.offline_cache),
                                 getString(R.string.settings)
                         },
                         currentPage,
@@ -466,6 +467,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                                 if (index == 3) {
                                     focusSearchField();
                                 } else if (index == 4) {
+                                    startActivity(new Intent(MainActivity.this, OfflineActivity.class));
+                                } else if (index == 5) {
                                     startActivity(new Intent(MainActivity.this, SettingsActivity.class));
                                 } else {
                                     showTab(index);

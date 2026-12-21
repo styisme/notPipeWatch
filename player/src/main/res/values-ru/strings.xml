@@ -3,7 +3,6 @@
     <string name="wp_play">Воспроизвести</string>
     <string name="wp_pause">Пауза</string>
     <string name="wp_close">Закрыть</string>
-    <string name="wp_speed">Скорость</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">Не удаётся воспроизвести видео</string>
     <string name="wp_loading_video">Подготовка видео…</string>
@@ -16,4 +15,11 @@
     <string name="wp_speed_unsupported">Скорость не поддерживается</string>
     <!-- Только звук -->
     <string name="wp_audio_hint">Только звук · экран может погаснуть</string>
+    <!-- 控制条按钮（无障碍描述） -->
+    <string name="wp_back">Назад</string>
+    <string name="wp_volume_up">Громче</string>
+    <string name="wp_volume_down">Тише</string>
+    <string name="wp_audio_only">Только звук</string>
+    <string name="wp_rotate">Повернуть</string>
+    <string name="wp_speed">Скорость</string>
 </resources>

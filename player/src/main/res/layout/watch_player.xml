@@ -100,15 +100,54 @@
             android:background="#348A8A8A"
             android:paddingHorizontal="6dp">
 
+            <ImageView
+                android:id="@+id/btn_back"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:padding="6dp"
+                android:contentDescription="@string/wp_back"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:scaleType="fitCenter" />
+
             <TextView
                 android:id="@+id/text_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="3dp"
+                android:layout_marginStart="26dp"
+                android:layout_marginEnd="52dp"
                 android:ellipsize="end"
                 android:singleLine="true"
                 android:textColor="#FFFFFFFF"
                 android:textSize="11sp" />
+
+            <!-- 倍速 / 循环的状态字：挪到顶栏右侧，底部两角让给音量键 -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/text_loop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="3dp"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/text_speed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="3dp"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="9sp" />
+            </LinearLayout>
         </RelativeLayout>
 
         <LinearLayout
@@ -147,30 +186,92 @@
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:scaleType="fitCenter" />
 
-                <TextView
-                    android:id="@+id/text_speed"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="6dp"
-                    android:padding="4dp"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/text_loop"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <ImageView
+                    android:id="@+id/button_sound_cut"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="6dp"
-                    android:padding="4dp"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp" />
+                    android:padding="6dp"
+                    android:contentDescription="@string/wp_volume_down"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/button_sound_add"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="6dp"
+                    android:padding="6dp"
+                    android:contentDescription="@string/wp_volume_up"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:scaleType="fitCenter" />
+
+                <!--
+                  倍速 / 循环两块文案挪到右上方竖排，原位置留空给音量按钮。
+                  哔哩终端的右上角是弹幕、字幕、分P、视角这一列，
+                  换成 YouTube 口径后只剩这些真正用得上的。
+                -->
+
             </RelativeLayout>
         </LinearLayout>
     </RelativeLayout>
+
+    <!--
+      右侧竖排按钮列：对应哔哩终端的 right_control。
+      删掉了弹幕、字幕、分P、视角、互动、在线人数这些 B 站专属项，
+      只留 YouTube 侧成立的四项。
+    -->
+    <LinearLayout
+        android:id="@+id/right_control"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_marginEnd="4dp"
+        android:background="#66000000"
+        android:orientation="vertical"
+        android:padding="2dp">
+
+        <ImageView
+            android:id="@+id/btn_audio_only"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:contentDescription="@string/wp_audio_only"
+            android:padding="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:id="@+id/btn_rotate"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:contentDescription="@string/wp_rotate"
+            android:padding="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:id="@+id/btn_loop"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:contentDescription="@string/wp_loop_on"
+            android:padding="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:id="@+id/btn_speed"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:contentDescription="@string/wp_speed"
+            android:padding="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
 
     <!-- 倍速面板：照 BiliClient 的 layout_speed，只是把滑杆横过来放中间 -->
     <LinearLayout

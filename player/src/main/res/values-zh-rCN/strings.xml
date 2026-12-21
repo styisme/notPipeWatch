@@ -3,7 +3,6 @@
     <string name="wp_play">播放</string>
     <string name="wp_pause">暂停</string>
     <string name="wp_close">关闭</string>
-    <string name="wp_speed">倍速</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">无法播放该视频</string>
     <string name="wp_loading_video">正在准备视频…</string>
@@ -16,4 +15,11 @@
     <string name="wp_speed_unsupported">此视频不支持倍速</string>
     <!-- 听视频 -->
     <string name="wp_audio_hint">听视频 · 屏幕可以熄掉</string>
+    <!-- 控制条按钮（无障碍描述） -->
+    <string name="wp_back">返回</string>
+    <string name="wp_volume_up">音量加</string>
+    <string name="wp_volume_down">音量减</string>
+    <string name="wp_audio_only">听视频</string>
+    <string name="wp_rotate">旋转画面</string>
+    <string name="wp_speed">倍速</string>
 </resources>

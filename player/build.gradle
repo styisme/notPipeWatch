@@ -40,7 +40,9 @@ android {
  *   胶囊底、触感反馈；宿主没带时这些美化调用会被 try/catch 跳过，不会崩
  */
 dependencies {
-    compileOnly 'com.github.styisme:wear-uikit:v1.7.1'
+    // 打 straps：JitPack 构建环境不一定能拉到同一个 tag，就把 aar 一起放进仓库，
+    // 仍然是 compileOnly——AAR 不会把它传递给宿主（宿主本来就带 UI 库）
+    compileOnly files('libs/wear-uikit-v1.7.1.aar')
 }
 
 /*

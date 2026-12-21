@@ -3,7 +3,6 @@
     <string name="wp_play">Play</string>
     <string name="wp_pause">Pause</string>
     <string name="wp_close">Close</string>
-    <string name="wp_speed">Speed</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">Cannot play this video</string>
     <string name="wp_loading_video">Preparing video…</string>
@@ -16,4 +15,11 @@
     <string name="wp_speed_unsupported">Speed not supported here</string>
     <!-- 听视频 -->
     <string name="wp_audio_hint">Audio only · the screen may turn off</string>
+    <!-- 控制条按钮（无障碍描述） -->
+    <string name="wp_back">Back</string>
+    <string name="wp_volume_up">Volume up</string>
+    <string name="wp_volume_down">Volume down</string>
+    <string name="wp_audio_only">Audio only</string>
+    <string name="wp_rotate">Rotate picture</string>
+    <string name="wp_speed">Playback speed</string>
 </resources>

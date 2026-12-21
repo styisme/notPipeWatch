@@ -119,6 +119,10 @@ public abstract class LegacyTask<Params, Progress, Result> {
     protected void onCancelled() {
     }
 
+    /** 后台抛出未捕获异常时回调，默认什么也不做。 */
+    protected void onBackgroundError(Throwable error) {
+    }
+
     protected final void publishProgress(final Progress... values) {
         if (cancelled) return;
         MAIN_HANDLER.post(new Runnable() {
@@ -140,10 +144,17 @@ public abstract class LegacyTask<Params, Progress, Result> {
                     if (cancelled) {
                         onCancelled();
                     } else if (error != null) {
-                        throw new RuntimeException("LegacyTask failed in doInBackground", error);
+                        // 这里原本直接 throw，等于把后台任何一个没被内部 catch 的异常
+                        // 变成主线程崩溃。改成记日志 + 交给可选的 onBackgroundError，
+                        // 让"某次请求失败"只表现为这一屏没数据，而不是整个应用退出。
+                        android.util.Log.e("LegacyTask", "doInBackground failed", error);
+                        onBackgroundError(error);
                     } else {
                         onPostExecute(result);
                     }
+                } catch (Throwable t) {
+                    // onPostExecute 自己抛异常也不能连累进程
+                    android.util.Log.e("LegacyTask", "callback failed", t);
                 } finally {
                     status = Status.FINISHED;
                 }

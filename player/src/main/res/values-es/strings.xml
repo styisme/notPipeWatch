@@ -3,7 +3,6 @@
     <string name="wp_play">Reproducir</string>
     <string name="wp_pause">Pausa</string>
     <string name="wp_close">Cerrar</string>
-    <string name="wp_speed">Velocidad</string>
     <string name="wp_speed_format">%1$s×</string>
     <string name="wp_error">No se puede reproducir este vídeo</string>
     <string name="wp_loading_video">Preparando el vídeo…</string>
@@ -16,4 +15,11 @@
     <string name="wp_speed_unsupported">Velocidad no compatible</string>
     <!-- Solo audio -->
     <string name="wp_audio_hint">Solo audio · la pantalla puede apagarse</string>
+    <!-- 控制条按钮（无障碍描述） -->
+    <string name="wp_back">Atrás</string>
+    <string name="wp_volume_up">Subir volumen</string>
+    <string name="wp_volume_down">Bajar volumen</string>
+    <string name="wp_audio_only">Solo audio</string>
+    <string name="wp_rotate">Girar imagen</string>
+    <string name="wp_speed">Velocidad</string>
 </resources>

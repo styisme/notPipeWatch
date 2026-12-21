@@ -157,7 +157,12 @@ public class SettingsActivity extends SettingsListPage {
         new LegacyTask<Void, Void, Long>() {
             @Override
             protected Long doInBackground(Void... params) {
-                return VideoStorage.clearAll(SettingsActivity.this);
+                try {
+                    return VideoStorage.clearAll(SettingsActivity.this);
+                } catch (Throwable t) {
+                    // 目录被占用/无权限时按"没清掉东西"处理
+                    return 0L;
+                }
             }
 
             @Override

@@ -705,7 +705,11 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         new LegacyTask<Void, Void, Void>() {
             @Override
             protected Void doInBackground(Void... params) {
-                VideoStorage.clearOlderThan(appContext, CACHE_MAX_AGE);
+                try {
+                    VideoStorage.clearOlderThan(appContext, CACHE_MAX_AGE);
+                } catch (Throwable t) {
+                    // 清缓存失败不该影响启动，最多是空间没腾出来
+                }
                 return null;
             }
         }.execute();

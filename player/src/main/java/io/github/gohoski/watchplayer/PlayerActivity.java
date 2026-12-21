@@ -109,7 +109,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private LinearLayout bottom_control, loading_info, layout_speed;
     private RelativeLayout bottom_buttons;
 
-    private ImageView button_video;
+    private ImageView button_video, button_sound_cut, button_sound_add;
+    private ImageView btn_back, btn_audio_only, btn_rotate, btn_loop, btn_speed;
+    private LinearLayout right_control;
     private SeekBar seekbar_progress, seekbar_speed;
     private TextView text_title, text_progress, text_speed, text_newspeed, text_volume,
             loading_text0, loading_text1, text_loop;
@@ -259,6 +261,14 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         layout_speed = findViewById(R.id.layout_speed);
 
         button_video = findViewById(R.id.button_video);
+        button_sound_cut = findViewById(R.id.button_sound_cut);
+        button_sound_add = findViewById(R.id.button_sound_add);
+        btn_back = findViewById(R.id.btn_back);
+        btn_audio_only = findViewById(R.id.btn_audio_only);
+        btn_rotate = findViewById(R.id.btn_rotate);
+        btn_loop = findViewById(R.id.btn_loop);
+        btn_speed = findViewById(R.id.btn_speed);
+        right_control = findViewById(R.id.right_control);
         seekbar_progress = findViewById(R.id.videoprogress);
         seekbar_speed = findViewById(R.id.seekbar_speed);
         text_title = findViewById(R.id.text_title);
@@ -872,6 +882,50 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         });
 
         button_video.setOnClickListener(view -> controlVideo());
+
+        // ---- 哔哩终端那套控制按钮，YouTube 侧用得上的一列
+        if (btn_back != null) {
+            btn_back.setImageDrawable(PlayerIcons.create(PlayerIcons.BACK, 0xFFFFFFFF));
+            btn_back.setOnClickListener(view -> {
+                libHaptic();
+                finishWithPosition(video_now);
+            });
+        }
+        if (button_sound_cut != null) {
+            button_sound_cut.setImageDrawable(PlayerIcons.create(PlayerIcons.VOL_DOWN, 0xFFFFFFFF));
+            button_sound_cut.setOnClickListener(view -> changeVolume(false));
+        }
+        if (button_sound_add != null) {
+            button_sound_add.setImageDrawable(PlayerIcons.create(PlayerIcons.VOL_UP, 0xFFFFFFFF));
+            button_sound_add.setOnClickListener(view -> changeVolume(true));
+        }
+        if (btn_audio_only != null) {
+            btn_audio_only.setOnClickListener(view -> {
+                libHaptic();
+                toggleAudioOnly();
+            });
+        }
+        if (btn_rotate != null) {
+            btn_rotate.setImageDrawable(PlayerIcons.create(PlayerIcons.ROTATE, 0xFFFFFFFF));
+            btn_rotate.setOnClickListener(view -> {
+                libHaptic();
+                softwareRotate();
+            });
+        }
+        if (btn_loop != null) {
+            btn_loop.setOnClickListener(view -> {
+                libHaptic();
+                loop_enabled = !loop_enabled;
+                updateLoopLabel();
+                syncIconTint();
+                autohideReset();
+            });
+        }
+        if (btn_speed != null) {
+            btn_speed.setImageDrawable(PlayerIcons.create(PlayerIcons.SPEED, 0xFFFFFFFF));
+            btn_speed.setOnClickListener(view -> layout_speed.setVisibility(View.VISIBLE));
+        }
+        syncIconTint();
     }
 
     private void updateLoopLabel() {
@@ -1129,6 +1183,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private void showcon() {
         layout_top.setVisibility(View.VISIBLE);
         bottom_control.setVisibility(View.VISIBLE);
+        if (right_control != null) right_control.setVisibility(View.VISIBLE);
         seekbar_progress.setVisibility(View.VISIBLE);
         seekbar_progress.setEnabled(false);
         seekbar_progress.postDelayed(progressbarEnable, 200);
@@ -1140,6 +1195,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     private final Runnable hidecon = () -> {
         layout_top.setVisibility(View.GONE);
         bottom_control.setVisibility(View.GONE);
+        if (right_control != null) right_control.setVisibility(View.GONE);
         seekbar_progress.setVisibility(View.GONE);
         layout_speed.setVisibility(View.GONE);
     };
@@ -1271,6 +1327,66 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     }
 
     private final Runnable hideVolume = () -> text_volume.setVisibility(View.GONE);
+
+    // ------------------------------------------------------------------ 右侧按钮列
+
+    /** 听视频 / 循环这两个开关按状态着色：开着是蓝的，和哔哩终端的选中态一致。 */
+    private void syncIconTint() {
+        int on = 0xFF3D9BFF;
+        int off = 0xFFFFFFFF;
+        if (btn_audio_only != null) {
+            btn_audio_only.setImageDrawable(
+                    PlayerIcons.create(PlayerIcons.AUDIO, audioOnly ? on : off));
+        }
+        if (btn_loop != null) {
+            btn_loop.setImageDrawable(
+                    PlayerIcons.create(PlayerIcons.LOOP, loop_enabled ? on : off));
+        }
+    }
+
+    /**
+     * 听视频 / 看视频 之间来回切（哔哩终端的 audio_only_btn 行为）。
+     *
+     * <p>切到听视频：画面收起来、换大字时间面板、拿部分唤醒锁、放开"保持亮屏"。
+     * 切回看视频：恢复画面、释放锁、重新适配尺寸。
+     */
+    private void toggleAudioOnly() {
+        audioOnly = !audioOnly;
+        if (audioOnly) {
+            applyAudioOnly(text_title == null ? "" : text_title.getText().toString());
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (audio_time != null) {
+                audio_time.setText(formatTime(video_now) + " / " + formatTime(video_all));
+            }
+        } else {
+            if (layout_video != null) layout_video.setVisibility(View.VISIBLE);
+            if (layout_audio != null) layout_audio.setVisibility(View.GONE);
+            releaseAudioOnly();
+            if (!backgroundPlay) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+            changeVideoSize();
+        }
+        syncIconTint();
+        autohideReset();
+    }
+
+    /** 画面转 90°：与哔哩终端的 softwareRotate 同一套做法（转整块布局再重算画面尺寸）。 */
+    private void softwareRotate() {
+        if (root_layout == null) return;
+        boolean landscape = root_layout.getRotation() == 0f;
+        int w = screen_width;
+        int h = screen_height;
+        RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
+                landscape ? h : w, landscape ? w : h);
+        root_layout.setLayoutParams(params);
+        root_layout.setPivotX(0);
+        root_layout.setPivotY(0);
+        root_layout.setX(landscape ? h : 0);
+        root_layout.setRotation(landscape ? 90f : 0f);
+        changeVideoSize();
+        autohideReset();
+    }
 
     // ------------------------------------------------------------------ 工具
 

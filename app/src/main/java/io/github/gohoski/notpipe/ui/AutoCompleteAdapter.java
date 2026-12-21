@@ -20,9 +20,8 @@ import io.github.gohoski.notpipe.api.Manager;
 import io.github.gohoski.notpipe.api.Metadata;
 
 public class AutoCompleteAdapter extends BaseAdapter implements Filterable {
-    private Context context;
-    private Metadata api = Manager.getInstance().getMetadata();
-    private Handler handler = new Handler();
+    private final Context context;
+    private final Handler handler = new Handler();
     private List<String> suggestions = new ArrayList<String>();
     private boolean searchActive = false;
     private Runnable pendingRequest;
@@ -40,6 +39,22 @@ public class AutoCompleteAdapter extends BaseAdapter implements Filterable {
 
     public AutoCompleteAdapter(Context context) {
         this.context = context;
+    }
+
+    /**
+     * 取补全接口。
+     *
+     * <p>原来是在字段初始化时直接 {@code Manager.getInstance().getMetadata()}，
+     * 只要实例列表为空就会抛 {@link IllegalStateException}，而这条路径是主线程构造，
+     * 结果就是"一搜就闪退"。改成每次现取并兜住异常，取不到就让补全静默失效。
+     */
+    private Metadata api() {
+        try {
+            return Manager.getInstance().getMetadata();
+        } catch (Throwable t) {
+            Log.w("AutoComplete", "no metadata instance", t);
+            return null;
+        }
     }
 
     public void setSearchActive(boolean active) {
@@ -61,25 +76,35 @@ public class AutoCompleteAdapter extends BaseAdapter implements Filterable {
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
+                        List<String> fetched = null;
                         try {
-                            final List<String> results = api.searchSuggestions(query);
-                            Log.d("AutoComplete", results.toString());
-                            handler.post(new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (!searchActive) {
-                                        suggestions.clear();
-                                        for (String r : results) suggestions.add(Utils.stripEmoji(r));
-                                        notifyDataSetChanged();
-                                        if (listener != null && !results.isEmpty()) {
-                                            listener.onSuggestionsLoaded();
-                                        }
-                                    }
-                                }
-                            });
+                            Metadata api = api();
+                            if (api == null) return;
+                            fetched = api.searchSuggestions(query);
                         } catch (IOException e) {
                             Log.e("AutoComplete", "Network error", e);
+                        } catch (Throwable t) {
+                            // 解析出错、实例被换掉、空结果……都不能把异常漏到线程上，
+                            // 那个位置没人接，漏一次就是一次闪退。
+                            Log.e("AutoComplete", "suggest failed", t);
                         }
+                        final List<String> results = fetched == null
+                                ? new ArrayList<String>() : fetched;
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (searchActive) return;
+                                suggestions.clear();
+                                for (String r : results) {
+                                    if (r == null) continue;
+                                    suggestions.add(Utils.stripEmoji(r));
+                                }
+                                notifyDataSetChanged();
+                                if (listener != null && !suggestions.isEmpty()) {
+                                    listener.onSuggestionsLoaded();
+                                }
+                            }
+                        });
                     }
                 }).start();
             }

@@ -94,6 +94,13 @@ public class VideoAdapter extends ArrayAdapter<VideoInfo> implements ChannelIcon
         }
 
         final VideoInfo video = getItem(position);
+        if (video == null) {
+            // 接口偶尔会在结果里塞空项，列表照样要把这一行渲染出来，不能 NPE
+            holder.videoTitle.setText("");
+            holder.channelTitle.setText("");
+            if (holder.duration != null) holder.duration.setVisibility(View.GONE);
+            return row;
+        }
 
         holder.videoTitle.setMaxLines((isCompactLayout || isNoIconLayout) && (video.views <= 0 || video.publishedAt == null) ? 3 : 2);
         holder.videoTitle.setText(video.title);

@@ -303,4 +303,8 @@
     <string name="fullscreen_rotate">Поворот на весь экран</string>
     <string name="fullscreen_rotate_desc">Поворачивать в альбомную ориентацию</string>
     <string name="update_instances_now_desc">Загрузить актуальный список</string>
+    <!-- 诊断 -->
+    <string name="menu_crash_log">Журнал сбоев</string>
+    <string name="crash_log_empty">Сбоев не было</string>
+    <string name="row_render_failed">Строка не отрисована: %s</string>
 </resources>

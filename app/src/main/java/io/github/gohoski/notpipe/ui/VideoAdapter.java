@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
+import io.github.gohoski.notpipe.NotPipe;
 import io.github.gohoski.notpipe.R;
 import io.github.gohoski.notpipe.Utils;
 import io.github.gohoski.notpipe.data.VideoInfo;
@@ -61,6 +62,21 @@ public class VideoAdapter extends ArrayAdapter<VideoInfo> implements ChannelIcon
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
+        try {
+            return buildRow(position, convertView, parent);
+        } catch (Throwable t) {
+            // 单行渲染失败不能连坐整个列表：把异常摊在行里，顺便留证据
+            NotPipe.appendDiag("VideoAdapter.getView#" + position, t);
+            TextView fallback = new TextView(context);
+            fallback.setText(context.getString(R.string.row_render_failed, t.getClass().getSimpleName()));
+            fallback.setTextColor(0xFFFF9E9E);
+            fallback.setTextSize(10f);
+            fallback.setPadding(12, 12, 12, 12);
+            return fallback;
+        }
+    }
+
+    private View buildRow(int position, View convertView, ViewGroup parent) {
         ViewHolder holder;
         View row = convertView;
 

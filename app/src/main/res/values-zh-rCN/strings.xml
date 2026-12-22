@@ -282,4 +282,8 @@
     <string name="fullscreen_rotate">全屏横屏</string>
     <string name="fullscreen_rotate_desc">全屏时旋转成横向</string>
     <string name="update_instances_now_desc">立即拉取最新实例列表</string>
+    <!-- 诊断 -->
+    <string name="menu_crash_log">崩溃日志</string>
+    <string name="crash_log_empty">没有崩溃记录</string>
+    <string name="row_render_failed">这一行渲染失败：%s</string>
 </resources>

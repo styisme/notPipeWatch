@@ -292,4 +292,8 @@
     <string name="fullscreen_rotate">Rotate in fullscreen</string>
     <string name="fullscreen_rotate_desc">Rotate to landscape in fullscreen</string>
     <string name="update_instances_now_desc">Fetch the latest instance list</string>
+    <!-- 诊断 -->
+    <string name="menu_crash_log">Crash log</string>
+    <string name="crash_log_empty">No crash recorded</string>
+    <string name="row_render_failed">Row failed: %s</string>
 </resources>

@@ -282,4 +282,8 @@
     <string name="fullscreen_rotate">全螢幕橫向</string>
     <string name="fullscreen_rotate_desc">全螢幕時旋轉為橫向</string>
     <string name="update_instances_now_desc">立即取得最新實例清單</string>
+    <!-- 诊断 -->
+    <string name="menu_crash_log">崩潰日誌</string>
+    <string name="crash_log_empty">沒有崩潰記錄</string>
+    <string name="row_render_failed">這一列渲染失敗：%s</string>
 </resources>

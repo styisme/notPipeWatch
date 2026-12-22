@@ -73,4 +73,29 @@ public class NotPipe extends Application {
     public static Context getAppContext() {
         return appContext;
     }
+
+    /**
+     * 把一段诊断信息追加到 {@code files/last_crash.txt}。
+     *
+     * <p>用于"已经被 catch 住、但需要留证据"的异常：手表上连不上 logcat，
+     * 主页菜单里的「崩溃日志」能直接把这文件摊在屏幕上。
+     */
+    public static void appendDiag(String tag, Throwable error) {
+        appendDiag(tag, error == null ? null : error.toString());
+    }
+
+    public static void appendDiag(String tag, String text) {
+        try {
+            if (appContext == null) return;
+            java.io.File out = new java.io.File(appContext.getFilesDir(), "last_crash.txt");
+            java.io.PrintWriter writer = new java.io.PrintWriter(
+                    new java.io.OutputStreamWriter(
+                            new java.io.FileOutputStream(out, true), "UTF-8"));
+            writer.println("---- " + new java.util.Date().toString() + " [" + tag + "]");
+            if (text != null) writer.println(text);
+            writer.flush();
+            writer.close();
+        } catch (Throwable ignored) {
+        }
+    }
 }

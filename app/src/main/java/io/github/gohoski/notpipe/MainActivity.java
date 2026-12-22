@@ -468,6 +468,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         getString(R.string.search_hint),
                         getString(R.string.offline_cache),
                         getString(R.string.settings),
+                        getString(R.string.menu_crash_log),
                         getString(R.string.menu_exit)
                 },
                 currentPage,
@@ -481,6 +482,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         } else if (index == 5) {
                             startActivity(new Intent(MainActivity.this, SettingsActivity.class));
                         } else if (index == 6) {
+                            showCrashLog();
+                        } else if (index == 7) {
                             exitApp();
                         } else {
                             showTab(index);
@@ -494,6 +497,41 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         TextView label = (TextView) findViewById(R.id.pageName);
         if (label == null) return;
         label.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+    }
+
+    /**
+     * 把 {@code files/last_crash.txt} 摊在屏幕上。
+     *
+     * <p>手表上取不出 logcat，闪退之后打开这里截图就能看到崩溃点；
+     * 文件没有就说明这次运行没崩过。
+     */
+    private void showCrashLog() {
+        String text;
+        try {
+            java.io.File file = new java.io.File(getFilesDir(), "last_crash.txt");
+            if (!file.exists()) {
+                text = getString(R.string.crash_log_empty);
+            } else {
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                int lines = 0;
+                while ((line = reader.readLine()) != null && lines < 400) {
+                    sb.append(line).append('\n');
+                    lines++;
+                }
+                reader.close();
+                text = sb.length() == 0 ? getString(R.string.crash_log_empty) : sb.toString();
+            }
+        } catch (Throwable t) {
+            text = String.valueOf(t);
+        }
+        try {
+            org.uikit.UikitFullTextActivity.show(this, getString(R.string.menu_crash_log), text, null, 0);
+        } catch (Throwable t) {
+            toast(text);
+        }
     }
 
     /** 菜单里的"退出"：关掉整个应用的页面栈，再退到后台。 */
@@ -1462,6 +1500,15 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
     }
 
     private class SearchTask extends LegacyTask<String, Void, SearchResult> {
+        @Override
+        protected void onBackgroundError(Throwable error) {
+            // 搜索失败要能看见原因，不能只是列表没动
+            io.github.gohoski.notpipe.NotPipe.appendDiag("SearchTask", error);
+            View loadingView = findViewById(R.id.loading);
+            if (loadingView != null) loadingView.setVisibility(View.GONE);
+            toast(getString(R.string.search_failed, String.valueOf(error)));
+        }
+
         @Override
         protected SearchResult doInBackground(String... params) {
             SearchResult result = new SearchResult();

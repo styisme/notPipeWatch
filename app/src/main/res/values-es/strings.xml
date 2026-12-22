@@ -216,4 +216,8 @@
     <string name="fullscreen_rotate">Girar en pantalla completa</string>
     <string name="fullscreen_rotate_desc">Rotar a horizontal en pantalla completa</string>
     <string name="update_instances_now_desc">Obtener la lista más reciente</string>
+    <!-- 诊断 -->
+    <string name="menu_crash_log">Registro de fallos</string>
+    <string name="crash_log_empty">Sin fallos registrados</string>
+    <string name="row_render_failed">Fila falló: %s</string>
 </resources>

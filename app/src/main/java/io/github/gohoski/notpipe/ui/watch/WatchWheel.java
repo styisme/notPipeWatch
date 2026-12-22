@@ -24,6 +24,14 @@ public final class WatchWheel {
     /** 按当前滚动位置刷新列表子项的缩放与透明度。 */
     public static void apply(AbsListView list) {
         if (list == null) return;
+        try {
+            applyInner(list);
+        } catch (Throwable t) {
+            // 这个方法跑在每一次 onScrollChanged 里，漏一个异常就是每帧崩一次
+        }
+    }
+
+    private static void applyInner(AbsListView list) {
         if (org.uikit.UikitConfig.isLowPerf(list.getContext())) return;
 
         int centerY = list.getHeight() / 2;

@@ -286,4 +286,6 @@
     <string name="menu_crash_log">崩潰日誌</string>
     <string name="crash_log_empty">沒有崩潰記錄</string>
     <string name="row_render_failed">這一列渲染失敗：%s</string>
+    <string name="menu_share_crash_log">分享崩潰日誌</string>
+    <string name="crash_log_paths">日誌位置：</string>
 </resources>

@@ -469,6 +469,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         getString(R.string.offline_cache),
                         getString(R.string.settings),
                         getString(R.string.menu_crash_log),
+                        getString(R.string.menu_share_crash_log),
                         getString(R.string.menu_exit)
                 },
                 currentPage,
@@ -482,8 +483,20 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         } else if (index == 5) {
                             startActivity(new Intent(MainActivity.this, SettingsActivity.class));
                         } else if (index == 6) {
-                            showCrashLog();
+                            withStoragePermission(new Runnable() {
+                                @Override
+                                public void run() {
+                                    showCrashLog();
+                                }
+                            });
                         } else if (index == 7) {
+                            withStoragePermission(new Runnable() {
+                                @Override
+                                public void run() {
+                                    shareCrashLog();
+                                }
+                            });
+                        } else if (index == 8) {
                             exitApp();
                         } else {
                             showTab(index);
@@ -505,32 +518,82 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
      * <p>手表上取不出 logcat，闪退之后打开这里截图就能看到崩溃点；
      * 文件没有就说明这次运行没崩过。
      */
-    private void showCrashLog() {
-        String text;
+    /** 存储权限拿到之后要执行的动作（查看/分享日志共用）。 */
+    private Runnable pendingStorageAction;
+    private static final int REQ_CRASH_STORAGE = 4301;
+
+    /**
+     * 公共目录要写权限：没授权就先要一次，无论结果都继续——
+     * Android/data 里那份不需要权限，日志本身不会丢。
+     */
+    private void withStoragePermission(final Runnable action) {
+        if (NotPipe.SDK < 23
+                || checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            io.github.gohoski.notpipe.NotPipe.syncToPublic();
+            action.run();
+            return;
+        }
+        pendingStorageAction = action;
         try {
-            java.io.File file = new java.io.File(getFilesDir(), "last_crash.txt");
-            if (!file.exists()) {
-                text = getString(R.string.crash_log_empty);
-            } else {
-                java.io.BufferedReader reader = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                int lines = 0;
-                while ((line = reader.readLine()) != null && lines < 400) {
-                    sb.append(line).append('\n');
-                    lines++;
-                }
-                reader.close();
-                text = sb.length() == 0 ? getString(R.string.crash_log_empty) : sb.toString();
-            }
+            requestPermissions(
+                    new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQ_CRASH_STORAGE);
         } catch (Throwable t) {
-            text = String.valueOf(t);
+            pendingStorageAction = null;
+            action.run();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_CRASH_STORAGE) return;
+        if (grantResults != null && grantResults.length > 0
+                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            io.github.gohoski.notpipe.NotPipe.syncToPublic();
+        }
+        Runnable action = pendingStorageAction;
+        pendingStorageAction = null;
+        if (action != null) action.run();
+    }
+
+    private void showCrashLog() {
+        String text = io.github.gohoski.notpipe.NotPipe.readCrashLog();
+        String paths = io.github.gohoski.notpipe.NotPipe.describeCrashTargets();
+        String body;
+        if (text == null || text.length() == 0) {
+            body = getString(R.string.crash_log_empty) + "\n\n" + paths;
+        } else {
+            body = text + "\n\n" + getString(R.string.crash_log_paths) + "\n" + paths;
         }
         try {
-            org.uikit.UikitFullTextActivity.show(this, getString(R.string.menu_crash_log), text, null, 0);
+            org.uikit.UikitFullTextActivity.show(this, getString(R.string.menu_crash_log), body, null, 0);
         } catch (Throwable t) {
-            toast(text);
+            toast(body);
+        }
+    }
+
+    /**
+     * 把崩溃日志当纯文本分享出去（微信 / 邮件 / 任意能收文字的应用）。
+     *
+     * <p>卓易通这类环境没有 ADB、文件管理器也未必能进 Android/data，
+     * 分享是唯一不依赖电脑的出口。
+     */
+    private void shareCrashLog() {
+        String text = io.github.gohoski.notpipe.NotPipe.readCrashLog();
+        if (text == null || text.length() == 0) {
+            toast(R.string.crash_log_empty);
+            return;
+        }
+        try {
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/plain");
+            share.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.menu_crash_log));
+            share.putExtra(Intent.EXTRA_TEXT, text);
+            startActivity(Intent.createChooser(share, getString(R.string.menu_share_crash_log)));
+        } catch (Throwable t) {
+            toast(String.valueOf(t));
         }
     }
 

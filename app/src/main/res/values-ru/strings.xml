@@ -307,4 +307,6 @@
     <string name="menu_crash_log">Журнал сбоев</string>
     <string name="crash_log_empty">Сбоев не было</string>
     <string name="row_render_failed">Строка не отрисована: %s</string>
+    <string name="menu_share_crash_log">Отправить журнал</string>
+    <string name="crash_log_paths">Файлы:</string>
 </resources>

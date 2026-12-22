@@ -220,4 +220,6 @@
     <string name="menu_crash_log">Registro de fallos</string>
     <string name="crash_log_empty">Sin fallos registrados</string>
     <string name="row_render_failed">Fila falló: %s</string>
+    <string name="menu_share_crash_log">Compartir registro</string>
+    <string name="crash_log_paths">Guardado en:</string>
 </resources>

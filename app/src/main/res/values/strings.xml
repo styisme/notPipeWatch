@@ -296,4 +296,6 @@
     <string name="menu_crash_log">Crash log</string>
     <string name="crash_log_empty">No crash recorded</string>
     <string name="row_render_failed">Row failed: %s</string>
+    <string name="menu_share_crash_log">Share crash log</string>
+    <string name="crash_log_paths">Saved at:</string>
 </resources>

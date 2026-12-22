@@ -286,4 +286,6 @@
     <string name="menu_crash_log">崩溃日志</string>
     <string name="crash_log_empty">没有崩溃记录</string>
     <string name="row_render_failed">这一行渲染失败：%s</string>
+    <string name="menu_share_crash_log">分享崩溃日志</string>
+    <string name="crash_log_paths">日志位置：</string>
 </resources>

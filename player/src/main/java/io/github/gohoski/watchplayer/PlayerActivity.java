@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.InputDevice;
@@ -35,7 +36,11 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -145,6 +150,14 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     /** 兜底后要跳到的位置。 */
     private int pendingSeek = 0;
 
+    /** 卡在"缓冲中"的看门狗：记录开始时刻与已执行到第几级自愈。 */
+    private long bufferingSince = 0L;
+    private int watchdogStage = 0;
+    private int watchdogLastPos = -1;
+    /** 换内核重来之后要回到的位置。 */
+    private int resumeAt = 0;
+    private static final String DIAG_FILE = "player_diag.txt";
+
     private int video_all, video_now, video_now_last;
     private int screen_width, screen_height, video_width, video_height;
     private float video_origX, video_origY, previousX, previousY;
@@ -231,6 +244,9 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
         text_title.setText(title == null ? "" : title);
         Log.i(TAG, "open url=" + mask(video_url) + (audioOnly ? " (audio only)" : ""));
+        diag("=== open " + mask(video_url) + " audioOnly=" + audioOnly
+                + " hw=" + hardwareDecode + " proxy=" + (proxyAddress == null ? "none" : proxyAddress)
+                + " display=" + displayMode);
 
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
@@ -337,6 +353,7 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
     protected void onDestroy() {
         super.onDestroy();
         destroyed = true;
+        stopBufferWatchdog();
         cancelAllTimers();
         releaseAudioOnly();
         releasePlayers();
@@ -369,16 +386,15 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
     // ------------------------------------------------------------------ 播放内核（改编自 BiliClient）
 
-    private void setDisplay() {
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        screen_width = displayMetrics.widthPixels;
-        screen_height = displayMetrics.heightPixels;
-
-        root_layout.setBackgroundColor(0xFF000000);
-
-        // ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删），
-        // 另外补了 UA：缺 UA 时多数 CDN 直接 403，这也是"点了就报无法播放"的常见原因。
+    /**
+     * ijk 的选项整块照抄 BiliClient（听视频、直播、弹幕相关的那几条已删），
+     * 另外补了 UA：缺 UA 时多数 CDN 直接 403，这也是"点了就报无法播放"的常见原因。
+     *
+     * <p>抽成方法是为了"卡住就换个内核重来"——自愈重试时要把同一套选项
+     * 重新灌进新建的 {@link IjkMediaPlayer}。
+     */
+    private void setupIjkOptions() {
+        if (ijkPlayer == null) return;
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "user_agent", HTTP_UA);
         // 代理：ffmpeg 的 http 协议自己会为 https 目标打 CONNECT 隧道
         if (proxyAddress != null && proxyAddress.length() > 0) {
@@ -406,8 +422,24 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "dns_cache_clear", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "fflags", "flush_packets");
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "reconnect", 1);
+        // 断流自己重连：目标是 googlevideo 这类会中途掐连接的分片服务
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "reconnect_streamed", 1);
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "reconnect_delay_max", 5);
+        // 单次读超时（微秒）：默认是无限等，掐了流就永远"缓冲中"
+        ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "rw_timeout", 15000000);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "packet-buffering", 1);
         ijkPlayer.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", 15 * 1024 * 1024);
+    }
+
+    private void setDisplay() {
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        screen_width = displayMetrics.widthPixels;
+        screen_height = displayMetrics.heightPixels;
+
+        root_layout.setBackgroundColor(0xFF000000);
+
+        setupIjkOptions();
 
         // Texture 还是 Surface：和 BiliClient 一样给个设置项，默认按 SDK 版本自动选
         // （SDK<26 用 Texture，其余 Surface）。
@@ -483,6 +515,161 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         }
     }
 
+    // ------------------------------------------------------------------ 卡缓冲自愈
+
+    /**
+     * "缓冲中"如果一直不结束，说明流已经断了，但 ijk 默认会无限等下去。
+     *
+     * <p>看门狗每 2 秒看一眼：只要播放位置还在推进就当作误报收工；连续 8 秒不动就升级处置——
+     * 先关硬解换软解，再原地重连，最后交给系统解码，全套走完还不行才报错退出。
+     * 这样用户不用自己去设置里一个个试。
+     */
+    private void scheduleBufferWatchdog() {
+        if (mainHandler == null) return;
+        mainHandler.removeCallbacks(bufferWatchdog);
+        mainHandler.postDelayed(bufferWatchdog, 2000L);
+    }
+
+    private void stopBufferWatchdog() {
+        bufferingSince = 0L;
+        if (mainHandler != null) mainHandler.removeCallbacks(bufferWatchdog);
+    }
+
+    private final Runnable bufferWatchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (destroyed || usingSystem || bufferingSince == 0L) return;
+            // 位置还在走 = 只是回调不准，收工
+            if (video_now > watchdogLastPos + 300) {
+                watchdogLastPos = video_now;
+                bufferingSince = 0L;
+                return;
+            }
+            long stalled = SystemClock.elapsedRealtime() - bufferingSince;
+            if (stalled < 8000L) {
+                mainHandler.postDelayed(this, 2000L);
+                return;
+            }
+            watchdogStage++;
+            bufferingSince = SystemClock.elapsedRealtime();
+            diag("stalled " + stalled + "ms, stage=" + watchdogStage
+                    + " pos=" + video_now + " hw=" + hardwareDecode);
+            if (watchdogStage == 1 && hardwareDecode && !audioOnly) {
+                // 手表硬解经常解不了 VP9 / AV1，第一步先退软解
+                setLoadingHint(getString(R.string.wp_retry_software));
+                retryIjk(false);
+                mainHandler.postDelayed(this, 3000L);
+            } else if (watchdogStage <= 2) {
+                setLoadingHint(getString(R.string.wp_retry_reconnect));
+                resumeAt = video_now;
+                if (ijkPlayer != null) {
+                    try {
+                        ijkPlayer.seekTo(video_now + 1000);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                mainHandler.postDelayed(this, 3000L);
+            } else if (watchdogStage == 3) {
+                setLoadingHint(getString(R.string.wp_retry_system));
+                stopBufferWatchdog();
+                fallbackToSystem("buffering stalled");
+            } else {
+                stopBufferWatchdog();
+                showFatalError("stream stalled");
+            }
+        }
+    };
+
+    private void setLoadingHint(String text) {
+        runOnUiThread(() -> {
+            loading_info.setVisibility(View.VISIBLE);
+            loading_text0.setText(getString(R.string.wp_buffering));
+            loading_text1.setText(text == null ? "" : text);
+        });
+    }
+
+    /**
+     * 换一个 ijk 内核重来，Surface 沿用旧的，画面不会黑一下。
+     *
+     * @param hardware true = MediaCodec，false = FFmpeg 软解
+     */
+    private void retryIjk(boolean hardware) {
+        if (destroyed || usingSystem) return;
+        hardwareDecode = hardware;
+        resumeAt = Math.max(resumeAt, video_now);
+        isPrepared = false;
+        isPlaying = false;
+        if (ijkPlayer != null) {
+            try {
+                ijkPlayer.setDisplay(null);
+            } catch (Throwable ignored) {
+            }
+            try {
+                ijkPlayer.setSurface(null);
+            } catch (Throwable ignored) {
+            }
+            try {
+                ijkPlayer.stop();
+            } catch (Throwable ignored) {
+            }
+            try {
+                ijkPlayer.release();
+            } catch (Throwable ignored) {
+            }
+            ijkPlayer = null;
+        }
+        ijkPlayer = new IjkMediaPlayer();
+        setupIjkOptions();
+        try {
+            if (surfaceView != null) {
+                ijkPlayer.setDisplay(surfaceView.getHolder());
+            } else if (textureView != null && mSurfaceTexture != null) {
+                ijkPlayer.setSurface(new Surface(mSurfaceTexture));
+            }
+        } catch (Throwable t) {
+            diag("retry attach failed " + t.getClass().getSimpleName());
+        }
+        MPPrepare(video_url);
+    }
+
+    // ------------------------------------------------------------------ 诊断
+
+    /**
+     * 把播放关键事件写到 {@code files/player_diag.txt}（私有目录 + Android/data 各一份）。
+     *
+     * <p>手表上没有 logcat 可用，卡住/闪退之后用户把这个文件取出来就能定位，
+     * 和主工程的崩溃日志走同一条路（系统「打开文件」→ notPipeWatch 数据目录 → files）。
+     * 地址里的签名参数一律打码。
+     */
+    private void diag(String line) {
+        Log.i(TAG, line);
+        String text = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date())
+                + "  " + line + "\n";
+        try {
+            byte[] bytes = text.getBytes("UTF-8");
+            File f = new File(getFilesDir(), DIAG_FILE);
+            if (f.length() > 64 * 1024) f.delete();
+            FileOutputStream out = new FileOutputStream(f, true);
+            try {
+                out.write(bytes);
+            } finally {
+                out.close();
+            }
+            File extDir = getExternalFilesDir(null);
+            if (extDir != null) {
+                File ef = new File(extDir, DIAG_FILE);
+                if (ef.length() > 64 * 1024) ef.delete();
+                FileOutputStream out2 = new FileOutputStream(ef, true);
+                try {
+                    out2.write(bytes);
+                } finally {
+                    out2.close();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** 只有目标域名是 B 站时才带 Referer，别的站点带上反而可能 403。 */
     private Map<String, String> httpHeaders() {
         Map<String, String> headers = new HashMap<String, String>();
@@ -528,12 +715,17 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
 
         ijkPlayer.setOnInfoListener((mp, what, extra) -> {
             if (what == IMediaPlayer.MEDIA_INFO_BUFFERING_START) {
+                diag("buffering start @" + video_now + "ms");
+                bufferingSince = SystemClock.elapsedRealtime();
                 runOnUiThread(() -> {
                     loading_info.setVisibility(View.VISIBLE);
                     loading_text0.setText(getString(R.string.wp_buffering));
                     loading_text1.setText("");
                 });
+                scheduleBufferWatchdog();
             } else if (what == IMediaPlayer.MEDIA_INFO_BUFFERING_END) {
+                diag("buffering end @" + video_now + "ms");
+                bufferingSince = 0L;
                 runOnUiThread(() -> loading_info.setVisibility(View.GONE));
             }
             return false;
@@ -554,7 +746,12 @@ public class PlayerActivity extends Activity implements IjkMediaPlayer.OnPrepare
         video_all = (int) ijkPlayer.getDuration();
         changeVideoSize();
         bindUI();
-        if (startPosition > 5000) {
+        diag("prepared duration=" + video_all + "ms");
+        if (resumeAt > 0) {
+            // 换内核自愈过：回到卡住的位置继续，而不是从头放
+            ijkPlayer.seekTo(resumeAt);
+            resumeAt = 0;
+        } else if (startPosition > 5000) {
             ijkPlayer.seekTo(startPosition);
             Toast.makeText(this, R.string.wp_resume_from_last, Toast.LENGTH_SHORT).show();
         }

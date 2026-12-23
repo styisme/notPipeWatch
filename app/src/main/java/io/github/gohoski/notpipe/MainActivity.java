@@ -468,6 +468,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                         getString(R.string.offline_cache),
                         getString(R.string.settings),
                         getString(R.string.menu_crash_log),
+                        getString(R.string.menu_player_diag),
                         getString(R.string.menu_share_crash_log),
                         getString(R.string.menu_exit)
                 },
@@ -489,13 +490,15 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                                 }
                             });
                         } else if (index == 7) {
+                            showPlayerDiag();
+                        } else if (index == 8) {
                             withStoragePermission(new Runnable() {
                                 @Override
                                 public void run() {
                                     shareCrashLog();
                                 }
                             });
-                        } else if (index == 8) {
+                        } else if (index == 9) {
                             exitApp();
                         } else {
                             showTab(index);
@@ -555,6 +558,25 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         Runnable action = pendingStorageAction;
         pendingStorageAction = null;
         if (action != null) action.run();
+    }
+
+    /**
+     * 播放诊断：把 {@code files/player_diag.txt} 摊开。
+     *
+     * <p>播放页卡在"缓冲中"时，这份记录里有脱敏后的地址、代理、硬解开关、
+     * 每次缓冲开始/结束的时刻，以及自愈降到了哪一级——一眼能分出是网络断了还是解码器不行。
+     */
+    private void showPlayerDiag() {
+        String body = io.github.gohoski.notpipe.NotPipe.readDiag("player_diag.txt");
+        if (body == null || body.length() == 0) {
+            toast(R.string.player_diag_empty);
+            return;
+        }
+        try {
+            org.uikit.UikitFullTextActivity.show(this, getString(R.string.menu_player_diag), body, null, 0);
+        } catch (Throwable t) {
+            toast(R.string.player_diag_empty);
+        }
     }
 
     private void showCrashLog() {

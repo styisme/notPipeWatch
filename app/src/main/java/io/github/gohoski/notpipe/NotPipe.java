@@ -152,6 +152,39 @@ public class NotPipe extends Application {
     }
 
     /**
+     * 读一份放在 {@code files/} 下的诊断文本（播放器的 {@code player_diag.txt} 走这条）。
+     *
+     * <p>先看应用私有目录，再退到 {@code Android/data} 那份；都没有就返回空串。
+     */
+    public static String readDiag(String name) {
+        if (name == null || name.length() == 0 || appContext == null) return "";
+        java.io.File[] candidates = new java.io.File[] {
+                new java.io.File(appContext.getFilesDir(), name),
+                appContext.getExternalFilesDir(null) == null ? null
+                        : new java.io.File(appContext.getExternalFilesDir(null), name)
+        };
+        for (int i = candidates.length - 1; i >= 0; i--) {
+            java.io.File file = candidates[i];
+            if (file == null || !file.isFile() || file.length() == 0) continue;
+            try {
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                int lines = 0;
+                while ((line = reader.readLine()) != null && lines < 400) {
+                    sb.append(line).append('\n');
+                    lines++;
+                }
+                reader.close();
+                if (sb.length() > 0) return sb.toString();
+            } catch (Throwable ignored) {
+            }
+        }
+        return "";
+    }
+
+    /**
      * 用户刚授予存储权限时调用：把现有日志补写到公共目录。
      *
      * <p>崩溃发生时往往还没授权，公共目录那条写失败被跳过；

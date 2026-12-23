@@ -22,4 +22,7 @@
     <string name="wp_audio_only">Только звук</string>
     <string name="wp_rotate">Повернуть</string>
     <string name="wp_speed">Скорость</string>
+    <string name="wp_retry_software">Аппаратный декодер завис, переключаю на софт</string>
+    <string name="wp_retry_reconnect">Поток прерван, переподключение</string>
+    <string name="wp_retry_system">Всё ещё висит, системный плеер</string>
 </resources>

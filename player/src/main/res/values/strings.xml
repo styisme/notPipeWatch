@@ -22,4 +22,7 @@
     <string name="wp_audio_only">Audio only</string>
     <string name="wp_rotate">Rotate picture</string>
     <string name="wp_speed">Playback speed</string>
+    <string name="wp_retry_software">Hardware decoder stalled, switching to software</string>
+    <string name="wp_retry_reconnect">Stream stalled, reconnecting</string>
+    <string name="wp_retry_system">Still stalled, falling back to system player</string>
 </resources>

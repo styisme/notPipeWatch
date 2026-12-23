@@ -225,4 +225,6 @@
     <!-- 系统「打开文件」里的位置名 -->
     <string name="docroot_private">Datos privados de notPipeWatch</string>
     <string name="docroot_external">Datos externos de notPipeWatch</string>
+    <string name="menu_player_diag">Diagnóstico de reproducción</string>
+    <string name="player_diag_empty">Aún no hay registro de reproducción</string>
 </resources>

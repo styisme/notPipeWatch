@@ -291,4 +291,6 @@
     <!-- 系统「打开文件」里的位置名 -->
     <string name="docroot_private">notPipeWatch 数据目录</string>
     <string name="docroot_external">notPipeWatch 外部目录</string>
+    <string name="menu_player_diag">播放诊断</string>
+    <string name="player_diag_empty">还没有播放记录</string>
 </resources>

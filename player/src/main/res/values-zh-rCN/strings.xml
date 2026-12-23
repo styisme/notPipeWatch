@@ -22,4 +22,7 @@
     <string name="wp_audio_only">听视频</string>
     <string name="wp_rotate">旋转画面</string>
     <string name="wp_speed">倍速</string>
+    <string name="wp_retry_software">硬解卡住，切软解</string>
+    <string name="wp_retry_reconnect">流断了，正在重连</string>
+    <string name="wp_retry_system">还是不行，换系统解码</string>
 </resources>

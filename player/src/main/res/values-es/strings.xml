@@ -22,4 +22,7 @@
     <string name="wp_audio_only">Solo audio</string>
     <string name="wp_rotate">Girar imagen</string>
     <string name="wp_speed">Velocidad</string>
+    <string name="wp_retry_software">Decodificador atascado, usando software</string>
+    <string name="wp_retry_reconnect">Flujo cortado, reconectando</string>
+    <string name="wp_retry_system">Sigue atascado, usando reproductor del sistema</string>
 </resources>

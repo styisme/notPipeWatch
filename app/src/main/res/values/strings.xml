@@ -298,4 +298,7 @@
     <string name="row_render_failed">Row failed: %s</string>
     <string name="menu_share_crash_log">Share crash log</string>
     <string name="crash_log_paths">Saved at:</string>
+    <!-- 系统「打开文件」里的位置名 -->
+    <string name="docroot_private">notPipeWatch private data</string>
+    <string name="docroot_external">notPipeWatch external data</string>
 </resources>

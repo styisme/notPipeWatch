@@ -288,4 +288,7 @@
     <string name="row_render_failed">这一行渲染失败：%s</string>
     <string name="menu_share_crash_log">分享崩溃日志</string>
     <string name="crash_log_paths">日志位置：</string>
+    <!-- 系统「打开文件」里的位置名 -->
+    <string name="docroot_private">notPipeWatch 数据目录</string>
+    <string name="docroot_external">notPipeWatch 外部目录</string>
 </resources>

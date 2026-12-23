@@ -19,6 +19,21 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NotPipeWatch">
 
+        <!--
+          诊断文件：把应用自己的数据目录挂进系统「打开文件」，
+          鸿蒙/卓易通没有 ADB 时，files/last_crash.txt 从这里就能点开。
+        -->
+        <provider
+            android:name=".diag.DiagDocumentsProvider"
+            android:authorities="io.github.gohoski.notpipe.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
         <provider
             android:name=".VideoContentProvider"
             android:authorities="io.github.gohoski.notpipe.videos"

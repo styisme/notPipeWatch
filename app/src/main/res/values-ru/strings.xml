@@ -309,4 +309,7 @@
     <string name="row_render_failed">Строка не отрисована: %s</string>
     <string name="menu_share_crash_log">Отправить журнал</string>
     <string name="crash_log_paths">Файлы:</string>
+    <!-- 系统「打开文件」里的位置名 -->
+    <string name="docroot_private">Данные notPipeWatch</string>
+    <string name="docroot_external">Внешние данные notPipeWatch</string>
 </resources>

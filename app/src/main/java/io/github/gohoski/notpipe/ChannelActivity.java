@@ -341,7 +341,7 @@ public class ChannelActivity extends WatchActivity {
         protected void onPostExecute(final Channel fetched) {
             if (isCancelled() || isDestroyedFlag) return;
             if (fetched == null) {
-                findViewById(R.id.loading).setVisibility(View.GONE);
+                setLoadingVisible(false);
                 if (contentUnavailable) {
                     toast(R.string.content_unavailable);
                 }
@@ -370,7 +370,7 @@ public class ChannelActivity extends WatchActivity {
 
             if (channel.videos != null && !channel.videos.isEmpty()) {
                 forYouVideos = channel.videos;
-                findViewById(R.id.loading).setVisibility(View.GONE);
+                setLoadingVisible(false);
                 setupTabs(true, false);
                 if (tabStrip != null) {
                     tabStrip.setVisibility(View.VISIBLE);
@@ -384,7 +384,7 @@ public class ChannelActivity extends WatchActivity {
     private class LoadChannelVideosFallbackTask extends LegacyTask<String, Void, Integer> {
         @Override
         protected void onPreExecute() {
-            findViewById(R.id.loading).setVisibility(View.VISIBLE);
+            setLoadingVisible(true);
             // Kept visible so metadata and banner do not disappear when fetching videos
             channelLayout.setVisibility(View.VISIBLE);
             if (banner != null) {
@@ -437,7 +437,7 @@ public class ChannelActivity extends WatchActivity {
         @Override
         protected void onPostExecute(Integer result) {
             if (isCancelled() || isDestroyedFlag) return;
-            findViewById(R.id.loading).setVisibility(View.GONE);
+            setLoadingVisible(false);
             channelLayout.setVisibility(View.VISIBLE);
 
             if (result == 0) {

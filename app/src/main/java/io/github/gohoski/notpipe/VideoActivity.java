@@ -2128,7 +2128,7 @@ public class VideoActivity extends WatchActivity {
 
         if (video.channelId != null && video.channelThumbnail != null && video.channelThumbnail.length() > 0)
             ChannelIconResolver.setResolved(video.channelId, video.channelThumbnail);
-        findViewById(R.id.loading).setVisibility(View.GONE);
+        setLoadingVisible(false);
         videoLayout.setVisibility(View.VISIBLE);
 
         ((TextView) findViewById(R.id.title)).setText(video.title);
@@ -2860,7 +2860,7 @@ public class VideoActivity extends WatchActivity {
         protected void onPostExecute(final Video fetchedVideo) {
             if (isCancelled()) return;
             if (fetchedVideo == null) {
-                findViewById(R.id.loading).setVisibility(View.GONE);
+                setLoadingVisible(false);
                 if (contentUnavailable) {
                     toast(R.string.content_unavailable);
                 } else {

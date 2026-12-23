@@ -201,7 +201,6 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
 
         listView = (AbsListView) findViewById(R.id.videos);
         WatchUi.applyListInsets(listView, 0, 0);
-        final View loading = findViewById(R.id.loading);
         final LinearLayout noPopular = (LinearLayout) findViewById(R.id.no_popular);
         context = this;
 
@@ -316,8 +315,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                     searchQuery.dismissDropDown();
                     autoCompleteAdapter.setSearchActive(true);
                     isSearchMode = true;
-                    noPopular.setVisibility(View.GONE);
-                    loading.setVisibility(View.VISIBLE);
+                    if (noPopular != null) noPopular.setVisibility(View.GONE);
+                    setLoadingVisible(true);
                     View emptyView = findViewById(R.id.empty_videos);
                     if (emptyView != null) emptyView.setVisibility(View.GONE);
                     hideKeyboard();
@@ -349,7 +348,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
 
             if (!isUpdatingInstances) {
                 if (isSearchMode && searchQuery.getText().toString().trim().length() > 0) {
-                    loading.setVisibility(View.VISIBLE);
+                    setLoadingVisible(true);
                     new SearchTask().execute(searchQuery.getText().toString().trim());
                 } else {
                     isSearchMode = false;
@@ -357,8 +356,8 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                 }
             }
         } else {
-            loading.setVisibility(View.GONE);
-            noPopular.setVisibility(View.GONE);
+            setLoadingVisible(false);
+            if (noPopular != null) noPopular.setVisibility(View.GONE);
 
             int layout;
             if (isSearchMode || isRecommendations) {
@@ -714,7 +713,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
         if (videos == null) {
             if (isSearchMode && searchQuery.getText().toString().trim().length() > 0) {
                 findViewById(R.id.no_popular).setVisibility(View.GONE);
-                findViewById(R.id.loading).setVisibility(View.VISIBLE);
+                setLoadingVisible(true);
                 new SearchTask().execute(searchQuery.getText().toString().trim());
             } else {
                 isSearchMode = false;
@@ -730,7 +729,7 @@ public class MainActivity extends WatchActivity implements InstancesUpdater.OnIn
                 isSearchMode = false;
                 searchQuery.setText("");
                 findViewById(R.id.no_popular).setVisibility(View.GONE);
-                findViewById(R.id.loading).setVisibility(View.VISIBLE);
+                setLoadingVisible(true);
                 View emptyView = findViewById(R.id.empty_videos);
                 if (emptyView != null) emptyView.setVisibility(View.GONE);
                 toast(R.string.confirm_exit);

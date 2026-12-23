@@ -266,6 +266,21 @@ public abstract class WatchActivity extends AppCompatActivity {
         return WatchMenuView.showIn(this, title, items, checked, listener);
     }
 
+    // ---------------------------------------------------------------- 加载圈
+
+    /**
+     * 显示/隐藏主加载圈。取不到就静默跳过。
+     *
+     * <p>{@code R.id.loading} 挂的是自定义的 {@code WatchLoading}，历史上曾因为壳构造
+     * 把 attrs 丢掉导致这个 id 根本没生效、{@code findViewById} 一律返回 null，
+     * 于是"点搜索就闪退"。这里统一走空安全入口，控件再丢也不会把进程带走。
+     */
+    protected void setLoadingVisible(boolean visible) {
+        View view = findViewById(R.id.loading);
+        if (view == null) return;
+        view.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     // ---------------------------------------------------------------- 退出
 
     /** 安全退出：页面已销毁时不再重复 finish。 */
